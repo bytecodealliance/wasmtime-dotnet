@@ -2,6 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+#if NET5_0_OR_GREATER
+using System.Diagnostics.CodeAnalysis;
+#endif
 
 namespace Wasmtime
 {
@@ -12,6 +15,14 @@ namespace Wasmtime
 
     internal static class ReturnTypeFactory<TReturn>
     {
+#if NET5_0_OR_GREATER
+        [RequiresDynamicCode("Creating factory instances requires runtime code generation which is not supported with AOT compilation.")]
+        [RequiresUnreferencedCode("Creating factory instances requires reflection which may break with trimming.")]
+        [UnconditionalSuppressMessage("ReflectionAnalysis", "IL2055:MakeGenericType",
+            Justification = "The generic types are constrained by the function signature and will be available at runtime.")]
+        [UnconditionalSuppressMessage("ReflectionAnalysis", "IL2072:DynamicallyAccessedMembers",
+            Justification = "The factory types have parameterless constructors by design.")]
+#endif
         public static IReturnTypeFactory<TReturn> Create()
         {
             // First, check if the value is a result builder
@@ -113,7 +124,16 @@ namespace Wasmtime
         where TBuilder : struct, IFunctionResultBuilder<TResult, TValue>
         where TResult : struct
     {
-        private readonly IReturnTypeFactory<TValue> _valueFactory = ReturnTypeFactory<TValue>.Create();
+        private readonly IReturnTypeFactory<TValue> _valueFactory;
+
+#if NET5_0_OR_GREATER
+        [RequiresUnreferencedCode("Calls Wasmtime.ReturnTypeFactory<TReturn>.Create()")]
+        [RequiresDynamicCode("Calls Wasmtime.ReturnTypeFactory<TReturn>.Create()")]
+#endif
+        public FunctionResultFactory()
+        {
+            _valueFactory = ReturnTypeFactory<TValue>.Create();
+        }
 
         public TResult Create(StoreContext storeContext, Store store, IntPtr trap, Span<ValueRaw> values)
         {
@@ -133,7 +153,16 @@ namespace Wasmtime
     internal class NonTupleTypeFactory<TReturn>
         : IReturnTypeFactory<TReturn>
     {
-        private readonly IValueRawConverter<TReturn> converter = ValueRaw.Converter<TReturn>();
+        private readonly IValueRawConverter<TReturn> converter;
+
+#if NET5_0_OR_GREATER
+        [UnconditionalSuppressMessage("AOT", "IL3050:RequiresDynamicCode",
+            Justification = "NonTupleTypeFactory is instantiated through reflection-based code paths that are already marked with RequiresDynamicCode.")]
+#endif
+        public NonTupleTypeFactory()
+        {
+            converter = ValueRaw.Converter<TReturn>();
+        }
 
         public TReturn? Create(StoreContext storeContext, Store store, IntPtr trap, Span<ValueRaw> values)
         {
@@ -152,6 +181,11 @@ namespace Wasmtime
     {
         protected TFunc Factory { get; }
 
+#if NET5_0_OR_GREATER
+        [UnconditionalSuppressMessage("ReflectionAnalysis", "IL2060:MakeGenericMethod",
+            Justification = "The ValueTuple.Create method is available for all tuple arities used.")]
+        [RequiresDynamicCode("Calls System.Reflection.MethodInfo.MakeGenericMethod(params Type[])")]
+#endif
         protected BaseTupleFactory()
         {
             // Get all the generic arguments of TFunc. All of the Parameters, followed by the return type
@@ -179,8 +213,18 @@ namespace Wasmtime
     internal class TupleFactory2<TReturn, TA, TB>
         : BaseTupleFactory<TReturn, Func<TA?, TB?, TReturn>>
     {
-        private readonly IValueRawConverter<TA> converterA = ValueRaw.Converter<TA>();
-        private readonly IValueRawConverter<TB> converterB = ValueRaw.Converter<TB>();
+        private readonly IValueRawConverter<TA> converterA;
+        private readonly IValueRawConverter<TB> converterB;
+
+#if NET5_0_OR_GREATER
+        [UnconditionalSuppressMessage("AOT", "IL3050:RequiresDynamicCode",
+            Justification = "Tuple factories are only instantiated through reflection which is already marked with RequiresDynamicCode.")]
+#endif
+        public TupleFactory2()
+        {
+            converterA = ValueRaw.Converter<TA>();
+            converterB = ValueRaw.Converter<TB>();
+        }
 
         public override TReturn Create(StoreContext storeContext, Store store, IntPtr trap, Span<ValueRaw> values)
         {
@@ -199,9 +243,20 @@ namespace Wasmtime
     internal class TupleFactory3<TReturn, TA, TB, TC>
         : BaseTupleFactory<TReturn, Func<TA?, TB?, TC?, TReturn>>
     {
-        private readonly IValueRawConverter<TA> converterA = ValueRaw.Converter<TA>();
-        private readonly IValueRawConverter<TB> converterB = ValueRaw.Converter<TB>();
-        private readonly IValueRawConverter<TC> converterC = ValueRaw.Converter<TC>();
+        private readonly IValueRawConverter<TA> converterA;
+        private readonly IValueRawConverter<TB> converterB;
+        private readonly IValueRawConverter<TC> converterC;
+
+#if NET5_0_OR_GREATER
+        [UnconditionalSuppressMessage("AOT", "IL3050:RequiresDynamicCode",
+            Justification = "Tuple factories are only instantiated through reflection which is already marked with RequiresDynamicCode.")]
+#endif
+        public TupleFactory3()
+        {
+            converterA = ValueRaw.Converter<TA>();
+            converterB = ValueRaw.Converter<TB>();
+            converterC = ValueRaw.Converter<TC>();
+        }
 
         public override TReturn Create(StoreContext storeContext, Store store, IntPtr trap, Span<ValueRaw> values)
         {
@@ -221,10 +276,22 @@ namespace Wasmtime
     internal class TupleFactory4<TReturn, TA, TB, TC, TD>
         : BaseTupleFactory<TReturn, Func<TA?, TB?, TC?, TD?, TReturn>>
     {
-        private readonly IValueRawConverter<TA> converterA = ValueRaw.Converter<TA>();
-        private readonly IValueRawConverter<TB> converterB = ValueRaw.Converter<TB>();
-        private readonly IValueRawConverter<TC> converterC = ValueRaw.Converter<TC>();
-        private readonly IValueRawConverter<TD> converterD = ValueRaw.Converter<TD>();
+        private readonly IValueRawConverter<TA> converterA;
+        private readonly IValueRawConverter<TB> converterB;
+        private readonly IValueRawConverter<TC> converterC;
+        private readonly IValueRawConverter<TD> converterD;
+
+#if NET5_0_OR_GREATER
+        [UnconditionalSuppressMessage("AOT", "IL3050:RequiresDynamicCode",
+            Justification = "Tuple factories are only instantiated through reflection which is already marked with RequiresDynamicCode.")]
+#endif
+        public TupleFactory4()
+        {
+            converterA = ValueRaw.Converter<TA>();
+            converterB = ValueRaw.Converter<TB>();
+            converterC = ValueRaw.Converter<TC>();
+            converterD = ValueRaw.Converter<TD>();
+        }
 
         public override TReturn Create(StoreContext storeContext, Store store, IntPtr trap, Span<ValueRaw> values)
         {
@@ -245,11 +312,24 @@ namespace Wasmtime
     internal class TupleFactory5<TReturn, TA, TB, TC, TD, TE>
         : BaseTupleFactory<TReturn, Func<TA?, TB?, TC?, TD?, TE?, TReturn>>
     {
-        private readonly IValueRawConverter<TA> converterA = ValueRaw.Converter<TA>();
-        private readonly IValueRawConverter<TB> converterB = ValueRaw.Converter<TB>();
-        private readonly IValueRawConverter<TC> converterC = ValueRaw.Converter<TC>();
-        private readonly IValueRawConverter<TD> converterD = ValueRaw.Converter<TD>();
-        private readonly IValueRawConverter<TE> converterE = ValueRaw.Converter<TE>();
+        private readonly IValueRawConverter<TA> converterA;
+        private readonly IValueRawConverter<TB> converterB;
+        private readonly IValueRawConverter<TC> converterC;
+        private readonly IValueRawConverter<TD> converterD;
+        private readonly IValueRawConverter<TE> converterE;
+
+#if NET5_0_OR_GREATER
+        [UnconditionalSuppressMessage("AOT", "IL3050:RequiresDynamicCode",
+            Justification = "Tuple factories are only instantiated through reflection which is already marked with RequiresDynamicCode.")]
+#endif
+        public TupleFactory5()
+        {
+            converterA = ValueRaw.Converter<TA>();
+            converterB = ValueRaw.Converter<TB>();
+            converterC = ValueRaw.Converter<TC>();
+            converterD = ValueRaw.Converter<TD>();
+            converterE = ValueRaw.Converter<TE>();
+        }
 
         public override TReturn Create(StoreContext storeContext, Store store, IntPtr trap, Span<ValueRaw> values)
         {
@@ -271,12 +351,26 @@ namespace Wasmtime
     internal class TupleFactory6<TReturn, TA, TB, TC, TD, TE, TF>
         : BaseTupleFactory<TReturn, Func<TA?, TB?, TC?, TD?, TE?, TF?, TReturn>>
     {
-        private readonly IValueRawConverter<TA> converterA = ValueRaw.Converter<TA>();
-        private readonly IValueRawConverter<TB> converterB = ValueRaw.Converter<TB>();
-        private readonly IValueRawConverter<TC> converterC = ValueRaw.Converter<TC>();
-        private readonly IValueRawConverter<TD> converterD = ValueRaw.Converter<TD>();
-        private readonly IValueRawConverter<TE> converterE = ValueRaw.Converter<TE>();
-        private readonly IValueRawConverter<TF> converterF = ValueRaw.Converter<TF>();
+        private readonly IValueRawConverter<TA> converterA;
+        private readonly IValueRawConverter<TB> converterB;
+        private readonly IValueRawConverter<TC> converterC;
+        private readonly IValueRawConverter<TD> converterD;
+        private readonly IValueRawConverter<TE> converterE;
+        private readonly IValueRawConverter<TF> converterF;
+
+#if NET5_0_OR_GREATER
+        [UnconditionalSuppressMessage("AOT", "IL3050:RequiresDynamicCode",
+            Justification = "Tuple factories are only instantiated through reflection which is already marked with RequiresDynamicCode.")]
+#endif
+        public TupleFactory6()
+        {
+            converterA = ValueRaw.Converter<TA>();
+            converterB = ValueRaw.Converter<TB>();
+            converterC = ValueRaw.Converter<TC>();
+            converterD = ValueRaw.Converter<TD>();
+            converterE = ValueRaw.Converter<TE>();
+            converterF = ValueRaw.Converter<TF>();
+        }
 
         public override TReturn Create(StoreContext storeContext, Store store, IntPtr trap, Span<ValueRaw> values)
         {
@@ -299,13 +393,28 @@ namespace Wasmtime
     internal class TupleFactory7<TReturn, TA, TB, TC, TD, TE, TF, TG>
         : BaseTupleFactory<TReturn, Func<TA?, TB?, TC?, TD?, TE?, TF?, TG?, TReturn>>
     {
-        private readonly IValueRawConverter<TA> converterA = ValueRaw.Converter<TA>();
-        private readonly IValueRawConverter<TB> converterB = ValueRaw.Converter<TB>();
-        private readonly IValueRawConverter<TC> converterC = ValueRaw.Converter<TC>();
-        private readonly IValueRawConverter<TD> converterD = ValueRaw.Converter<TD>();
-        private readonly IValueRawConverter<TE> converterE = ValueRaw.Converter<TE>();
-        private readonly IValueRawConverter<TF> converterF = ValueRaw.Converter<TF>();
-        private readonly IValueRawConverter<TG> converterG = ValueRaw.Converter<TG>();
+        private readonly IValueRawConverter<TA> converterA;
+        private readonly IValueRawConverter<TB> converterB;
+        private readonly IValueRawConverter<TC> converterC;
+        private readonly IValueRawConverter<TD> converterD;
+        private readonly IValueRawConverter<TE> converterE;
+        private readonly IValueRawConverter<TF> converterF;
+        private readonly IValueRawConverter<TG> converterG;
+
+#if NET5_0_OR_GREATER
+        [UnconditionalSuppressMessage("AOT", "IL3050:RequiresDynamicCode",
+            Justification = "Tuple factories are only instantiated through reflection which is already marked with RequiresDynamicCode.")]
+#endif
+        public TupleFactory7()
+        {
+            converterA = ValueRaw.Converter<TA>();
+            converterB = ValueRaw.Converter<TB>();
+            converterC = ValueRaw.Converter<TC>();
+            converterD = ValueRaw.Converter<TD>();
+            converterE = ValueRaw.Converter<TE>();
+            converterF = ValueRaw.Converter<TF>();
+            converterG = ValueRaw.Converter<TG>();
+        }
 
         public override TReturn Create(StoreContext storeContext, Store store, IntPtr trap, Span<ValueRaw> values)
         {
