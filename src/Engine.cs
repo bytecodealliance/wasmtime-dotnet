@@ -24,10 +24,18 @@ namespace Wasmtime
         /// </summary>
         /// <param name="config">The configuration to use for the engine.</param>
         /// <remarks>This method will dispose the given configuration.</remarks>
+        /// <exception cref="WasmtimeException">Thrown if the configuration is not valid.</exception>
         public Engine(Config config)
         {
-            handle = new Handle(Native.wasm_engine_new_with_config(config.NativeHandle));
+            var engine = Native.wasm_engine_new_with_config(config.NativeHandle);
             config.NativeHandle.SetHandleAsInvalid();
+
+            if (engine == IntPtr.Zero)
+            {
+                throw new WasmtimeException("Failed to create the engine: the configuration is not valid.");
+            }
+
+            handle = new Handle(engine);
         }
 
         /// <inheritdoc/>
