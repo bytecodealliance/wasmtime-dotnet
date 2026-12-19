@@ -17,6 +17,15 @@ public sealed class EngineTests
     }
 
     [Fact]
+    public void ItThrowsForAnInvalidConfiguration()
+    {
+        // Relaxed SIMD cannot be enabled while SIMD is disabled.
+        var config = new Config().WithSIMD(false).WithRelaxedSIMD(true, false);
+
+        Assert.Throws<WasmtimeException>(() => new Engine(config));
+    }
+
+    [Fact]
     public void ItLeavesNullReferenceExceptionsCatchable()
     {
         using var engine = new Engine();
