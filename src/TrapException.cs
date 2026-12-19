@@ -238,6 +238,18 @@ namespace Wasmtime
         /// end was dropped.
         /// </summary>
         LiftDroppedStream = 53,
+
+        /// <summary>
+        /// `task.return` or `task.cancel` was called by a task which was not
+        /// created by an `async`-lifted export.
+        /// </summary>
+        TaskReturnOrCancelSyncLifted = 54,
+
+        /// <summary>
+        /// More data was copied between the host and the guest, or between two
+        /// guests, than the store's hostcall fuel allows.
+        /// </summary>
+        HostcallFuelExhausted = 55,
     }
 
     /// <summary>
