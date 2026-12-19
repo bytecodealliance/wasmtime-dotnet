@@ -141,7 +141,7 @@ IEnumerable<(
                         delegateType.Append('?');
                     }
 
-                    parameterConverters.AppendLine($"            var conv{genericType} = ValueRaw.Converter<{genericType}>();");
+                    parameterConverters.Append($"            var conv{genericType} = ValueRaw.Converter<{genericType}>();\n");
                 }
 
                 if (parameterCount > 0 && resultCount > 0)
@@ -172,7 +172,7 @@ IEnumerable<(
                     methodGenerics.Append(genericType);
                     delegateReturnType.Append(genericType);
 
-                    resultConverters.AppendLine($"            var conv{genericType} = ValueRaw.Converter<{genericType}>();");
+                    resultConverters.Append($"            var conv{genericType} = ValueRaw.Converter<{genericType}>();\n");
                 }
 
                 if (resultCount > 1)
