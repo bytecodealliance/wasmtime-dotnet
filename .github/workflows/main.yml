@@ -55,7 +55,7 @@ jobs:
     - name: Run examples
       shell: bash
       env:
-        EXAMPLES: externref funcref global hello memory table consumefuel component storedata
+        EXAMPLES: add externref funcref global hello memory table consumefuel component storedata
       run: |
         for e in $EXAMPLES; do
           dotnet build examples/$e -c ${{ matrix.config }}
