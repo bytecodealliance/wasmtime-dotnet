@@ -1,0 +1,132 @@
+/* Reference interactions sit on DocFX's original, complete API markup. */
+.api [hidden] { display: none !important; }
+.api article { min-width: 0; }
+.api :is(.api-member-filter, .api-directory-filter) { margin: 26px 0 20px; }
+.api .api-text-filter { display: block; color: var(--sub); font-size: 13px; }
+.api .api-text-filter input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 13px;
+  color: var(--ink);
+  background: var(--tint);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 15px;
+}
+.api .api-text-filter input::placeholder { color: var(--sub); opacity: 1; }
+.api :is(input, select, summary):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.api .api-status { margin: 8px 0; color: var(--sub); font-size: 13px; }
+.api .api-shortcut { margin: 20px 0 0; font-size: 14px; }
+.api .api-empty { padding: 16px 0; color: var(--sub); }
+.api :is(.api-member, .api-family) {
+  min-width: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+.api :is(.api-member, .api-family) > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 15px 0;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+}
+.api :is(.api-member, .api-family) > summary::-webkit-details-marker { display: none; }
+.api :is(.api-member, .api-family) > summary::before {
+  content: '';
+  flex: 0 0 6px;
+  width: 6px;
+  height: 6px;
+  margin-left: 2px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+}
+.api :is(.api-member, .api-family)[open] > summary::before { transform: rotate(45deg); }
+.api :is(.api-member, .api-family) > summary:hover { color: var(--accent); }
+.api .api-member > summary h3 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: 500 13px/1.65 var(--mono);
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+  color: inherit;
+}
+.api .api-member-actions { display: flex; gap: 14px; margin-bottom: 12px; font-size: 13px; }
+.api .api-member-actions a { color: var(--accent); }
+.api .api-member-body { padding: 0 0 20px 20px; font-size: 14px; }
+.api .api-member-body p { font-size: 15px; }
+.api .api-member-body h4 { margin: 20px 0 9px; font-size: 16px; }
+.api .api-member-body :is(dt, dd) { min-width: 0; overflow-wrap: anywhere; }
+.api .api-member-body :is(pre, pre code) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 400 13px/1.65 var(--mono);
+}
+.api .api-overloads { margin: 24px 0; }
+.api .api-overloads > h3 { margin: 0 0 9px; font-size: 20px; }
+.api .api-overloads > p:not(.api-status) { font-size: 15px; }
+.api .api-overload-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 14px 20px;
+  padding: 14px 16px;
+  background: var(--tint);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.api .api-select-filter { display: grid; flex: 1; gap: 5px; font-size: 12px; color: var(--sub); }
+.api .api-select-filter:first-child { flex: 2; }
+.api .api-select-filter select {
+  width: 100%;
+  min-width: 74px;
+  padding: 7px 25px 7px 9px;
+  color: var(--ink);
+  background-color: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 13px;
+}
+.api .api-select-filter select:disabled { opacity: .6; }
+.api dl.api-type-row {
+  display: grid;
+  grid-template-columns: minmax(0, 31%) minmax(0, 1fr);
+  gap: 19px;
+  margin: 0;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.api .api-type-row :is(dt, dd) { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.api .api-type-row dt > a { font: 500 13.5px/1.6 var(--mono); color: var(--accent); text-decoration: none; }
+.api .api-type-row dt > a:hover { text-decoration: underline; }
+.api .api-type-row dd { color: var(--sub); }
+.api .api-type-row dd p { margin: 0 0 8px; font-size: 14px; }
+.api .api-type-row dd > :last-child { margin-bottom: 0; }
+.api .api-type-namespace { display: block; margin-top: 4px; color: var(--sub); font-size: 11px; font-weight: 400; }
+.api .api-family > summary { align-items: center; }
+.api .api-family > summary code { font: 500 13.5px/1.6 var(--mono); color: inherit; background: none; }
+.api .api-family-count { margin-left: auto; color: var(--sub); font-size: 13px; white-space: nowrap; }
+.api .api-family > .api-type-row { padding-left: 20px; }
+.api .api-family > .api-type-row:last-child { border-bottom: 0; }
+@media (max-width: 700px) {
+  .api dl.api-type-row { display: block; }
+  .api .api-type-row dt { margin-bottom: 5px; }
+  .api .api-member-body { padding-left: 0; }
+  .api .api-overload-filters { gap: 12px; padding: 12px; }
+  .api .api-select-filter:first-child { flex: 1 0 100%; }
+}
+@media print {
+  .api :is(.api-member-filter, .api-directory-filter, .api-overload-filters, .api-shortcut) { display: none; }
+  .api details::details-content { content-visibility: visible; }
+  .api details > :not(summary) { display: block; }
+}
