@@ -22,7 +22,7 @@ namespace Wasmtime
 
         #region FromCallback
         /// <summary>
-        /// Creates an function given an untyped callback.
+        /// Creates a function given an untyped callback.
         /// </summary>
         /// <param name="store">The store to create the function in.</param>
         /// <param name="callback">The callback for when the function is invoked.</param>
@@ -224,7 +224,7 @@ namespace Wasmtime
         /// Assumes arguments are the correct type.
         /// </summary>
         /// <param name="arguments">Span of arguments.</param>
-        /// /// <param name="storeContext">The <see cref="StoreContext"/> from the <see cref="store"/>.</param>
+        /// <param name="storeContext">The <see cref="StoreContext"/> from the <see cref="store"/>.</param>
         /// <returns></returns>
         private unsafe void InvokeWithoutReturn(Span<ValueRaw> arguments, StoreContext storeContext)
         {
@@ -300,7 +300,7 @@ namespace Wasmtime
                 }
                 catch
                 {
-                    // Clean-up the previous values in case an exception occured (e.g. when
+                    // Clean-up the previous values in case an exception occurred (e.g. when
                     // `wasmtime_externref_new` failed).
                     for (int releaseIndex = 0; releaseIndex < i; releaseIndex++)
                     {
@@ -665,7 +665,7 @@ namespace Wasmtime
                         }
                         catch
                         {
-                            // Clean-up the previous result values in case an exception occured
+                            // Clean-up the previous result values in case an exception occurred
                             // (e.g. when `wasmtime_externref_new` failed), because we will
                             // return an error in that case and therefore can't pass ownership
                             // of already allocated result values.
@@ -700,9 +700,9 @@ namespace Wasmtime
                 // InnerException when the error bubbles up to the next host-to-wasm transition.
                 // If the exception is already a WasmtimeException, we use that one's InnerException,
                 // even if it's null.
-                // Note: This code currently requires that on every host-to-wasm transition where a
+                // Note: This code currently requires that on every host-to-wasm transition where an
                 // error can occur, WasmtimeException.FromOwnedError() is called when an error actually
-                // occured, which will then clear this field.
+                // occurred, which will then clear this field.
                 CallbackErrorCause = ex is WasmtimeException wasmtimeException ? wasmtimeException.InnerException : ex;
 
                 var bytes = Encoding.UTF8.GetBytes(ex.Message);
@@ -778,7 +778,7 @@ namespace Wasmtime
         internal static readonly Native.Finalizer Finalizer = (p) => GCHandle.FromIntPtr(p).Free();
 
         /// <summary>
-        /// Contains the cause for a error returned by invoking a wasm function, in case
+        /// Contains the cause for an error returned by invoking a wasm function, in case
         /// the error was caused by the host. 
         /// </summary>
         /// <remarks>

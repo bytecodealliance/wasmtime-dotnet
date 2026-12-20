@@ -120,7 +120,7 @@ namespace Wasmtime
         /// <summary>
         /// Sets whether or not to the WebAssembly tail call proposal is enabled. 
         /// </summary>
-        /// <param name="enable">True to enable tails calls or false to disable.</param>
+        /// <param name="enable">True to enable tail calls or false to disable.</param>
         /// <returns>Returns the current config.</returns>
         public Config WithTailCalls(bool enable)
         {
@@ -355,7 +355,7 @@ namespace Wasmtime
         /// Configures whether Cranelift should perform a NaN-canonicalization pass.
         /// 
         /// When Cranelift is used as a code generation backend this will configure
-        /// it to replace NaNs with a single canonical value.This is useful for users
+        /// it to replace NaNs with a single canonical value. This is useful for users
         /// requiring entirely deterministic WebAssembly computation.
         /// 
         /// This is not required by the WebAssembly spec, so it is not enabled by default.
@@ -403,7 +403,7 @@ namespace Wasmtime
         }
 
         /// <summary>
-        /// Configures the size, in bytes, of initial memory reservation size for linear memories. If <see cref="WithMemoryMayMove"/> if not set, this is the maximum size of memory.
+        /// Configures the size, in bytes, of initial memory reservation size for linear memories. If <see cref="WithMemoryMayMove"/> is not set, this is the maximum size of memory.
         /// </summary>
         /// <param name="size">The initial size of static WebAssembly linear memories, in bytes.</param>
         /// <returns>Returns the current config.</returns>
@@ -427,8 +427,8 @@ namespace Wasmtime
         /// <summary>
         /// Configures whether copy-on-write memory-mapped data is used to initialize a linear memory.
         /// Initializing linear memory via a copy-on-write mapping can drastically improve instantiation costs of a
-        /// WebAssembly module because copying memory is deferred.Additionally if a page of memory is only ever read
-        /// from WebAssembly and never written too then the same underlying page of data will be reused between
+        /// WebAssembly module because copying memory is deferred. Additionally if a page of memory is only ever read
+        /// from WebAssembly and never written to then the same underlying page of data will be reused between
         /// all instantiations of a module meaning that if a module is instantiated many times this can lower the
         /// overall memory required needed to run that module.
         /// </summary>

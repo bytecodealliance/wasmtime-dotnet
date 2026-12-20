@@ -46,7 +46,7 @@ namespace Wasmtime.Tests
             var instance = Linker.Instantiate(Store, Fixture.Module);
 
             // TODO: Currently, it seems to not be supported to use an interface type
-            // as return type parameter when getting a instance function.
+            // as return type parameter when getting an instance function.
             var inout = instance.GetFunction<object, object>("inout");
             inout.Should().NotBeNull();
 

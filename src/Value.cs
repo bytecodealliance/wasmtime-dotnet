@@ -126,7 +126,7 @@ namespace Wasmtime
         public static ValueKind ToKind(IntPtr type)
         {
             // `v128` has no `wasm_valkind_t` so `wasm_valtype_kind` cannot be used to identify it.
-            // It has be identified by using `wasmtime_wasm_valtype_equal`.
+            // It has to be identified by using `wasmtime_wasm_valtype_equal`.
             if (Native.wasmtime_wasm_valtype_equal(type, V128Type))
             {
                 return ValueKind.V128;

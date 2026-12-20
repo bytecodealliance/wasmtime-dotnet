@@ -306,8 +306,8 @@ namespace Wasmtime
         /// </summary>
         /// <param name="path">The path to the directory to add.</param>
         /// <param name="guestPath">The path the guest will use to open the directory.</param>
-        /// <param name="mutable">If true, operations that mutate the filesystem will be permitted under that path.If false, only
-        /// read operations will be permitted on under that path.</param>
+        /// <param name="mutable">If true, operations that mutate the filesystem will be permitted under that path. If false, only
+        /// read operations will be permitted under that path.</param>
         /// <returns>Returns the current configuration.</returns>
         public WasiConfiguration WithPreopenedDirectory(string path, string guestPath, bool mutable)
         {

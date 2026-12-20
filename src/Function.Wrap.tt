@@ -30,8 +30,8 @@ namespace Wasmtime
 // Generate overloads of WrapAction/WrapFunc for up to 16 parameters and up to one return type
 // (2 * 17 overloads).
 // Note: We only use up to one return type parameter here, because unlike e.g.
-// Function.FromCallback() which explicitely declares ValueTuple<...> overloads, here we
-// expect that the single return type parameter is implicitely used as ValueTuple<...> for
+// Function.FromCallback() which explicitly declares ValueTuple<...> overloads, here we
+// expect that the single return type parameter is implicitly used as ValueTuple<...> for
 // the return type factory.
 foreach (var (_, returnTypeCount, parameterCount, methodGenerics, delegateType, callbackParameterTypeExpressions, callbackReturnTypeExpression, parameterConverters, _) in EnumerateTypeCombinations(16, 1, canHaveCaller: false, delegateInputsNullable: false))
 {

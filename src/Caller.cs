@@ -157,7 +157,7 @@ namespace Wasmtime
         /// <summary>
         /// Gets the user-defined data from the Store. 
         /// </summary>
-        /// <returns>An object represeting the user defined data from this Store</returns>
+        /// <returns>An object representing the user defined data from this Store</returns>
         public object? GetData() => store.GetData();
 
         /// <summary>
