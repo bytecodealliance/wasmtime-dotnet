@@ -30,6 +30,7 @@ jobs:
       run: |
         version=$(dotnet msbuild src/Wasmtime.csproj -getProperty:WasmtimePackageVersion)
         docfx docs/docfx.json --warningsAsErrors --metadata _packageVersion="$version"
+        dotnet run docs/highlight.cs -- docs/_site
     - name: Find the newest release tag
       id: newest
       run: |

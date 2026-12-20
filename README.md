@@ -132,11 +132,13 @@ The documentation site is built with [DocFX](https://dotnet.github.io/docfx/):
 
 ```
 $ dotnet tool install --global docfx --version 2.82.0
-$ docfx docs/docfx.json --serve
+$ docfx docs/docfx.json
+$ dotnet run docs/highlight.cs -- docs/_site
+$ docfx serve docs/_site
 ```
 
-This will build the site into `docs/_site` and serve it at
-`http://localhost:8080`.
+This will build the site into `docs/_site`, highlight the C# in it and serve it
+at `http://localhost:8080`.
 
 Edit the guide in `docs/articles` and the API comments in `src`. The template
 in `docs/template` extends DocFX's modern template. The examples on the site

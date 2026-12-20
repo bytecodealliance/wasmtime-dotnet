@@ -52,7 +52,7 @@ function markCurrentPage() {
 
 // Match the links in the overview to the sample, even if its line numbers change.
 function overview(used) {
-  const code = article.querySelector('code.lang-csharp');
+  const code = article.querySelector('.filename + pre code');
   const source = code.textContent.split('\n');
   for (const link of used.querySelectorAll('a')) {
     const name = link.textContent.split('.').pop();
@@ -65,24 +65,8 @@ function overview(used) {
   }
 }
 
-// Extend the grammars bundled with DocFX. Keep the built-in rules for strings,
-// comments and declarations, and distinguish calls from other member accesses.
+// Use the same WebAssembly grammar for standalone files and embedded modules.
 function configureHljs(hljs) {
-  const csharp = hljs.getLanguage('csharp');
-  csharp.contains.unshift({
-    begin: /"""(?=\s*\((?:module|component)\b)/,
-    end: /"""/,
-    excludeBegin: true,
-    excludeEnd: true,
-    subLanguage: 'wasm',
-  });
-  csharp.contains.push(
-    { match: [/\./, /\w+(?=\s*(?:<[^;(){}]*>)?\s*\()/], scope: { 2: 'title.function' } },
-    { match: [/\./, /[A-Z]\w*/], scope: { 2: 'property' } },
-    { match: /\b[A-Z]\w*\b/, scope: 'type' },
-    { match: /=>|[-+*/%!=<>?&|]+/, scope: 'operator' },
-  );
-
   const wasm = hljs.getLanguage('wasm');
   wasm.contains.unshift(
     { match: /\$[^\s()]+/, scope: 'variable' },
@@ -90,6 +74,9 @@ function configureHljs(hljs) {
     { match: /\b(?:component|instance|core|alias|canon|lift|lower|instantiate|with|declare)\b/, scope: 'keyword' },
     { match: /\b(?:funcref|externref|string)\b/, scope: 'type' },
   );
+  for (const module of article.querySelectorAll('span.language-wasm')) {
+    hljs.highlightElement(module);
+  }
 }
 
 export default {
