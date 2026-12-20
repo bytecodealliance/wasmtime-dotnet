@@ -109,8 +109,11 @@ Use `dotnet` to build the repository:
 $ dotnet build Wasmtime.sln
 ```
 
-This will download the latest development snapshot of Wasmtime for your
+This will download the Wasmtime release set in `Directory.Build.props` for your
 platform.
+
+To build against the latest development snapshot of Wasmtime instead, add
+`/p:DevBuild=true`. The package version then has a `-dev` suffix.
 
 ### Testing
 
@@ -126,13 +129,10 @@ Use `dotnet` to create a NuGet package:
 
 ```
 $ cd src
-$ dotnet pack Wasmtime.sln -c Release /p:Packing=true
+$ dotnet pack -c Release /p:Packing=true
 ```
 
 This will create a `.nupkg` file in `src/bin/Release`.
-
-By default, local builds will use a `-dev` suffix for the package to
-differentiate between official packages and development packages.
 
 ### Updating Wasmtime for a release
 
