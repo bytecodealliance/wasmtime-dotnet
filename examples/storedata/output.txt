@@ -1,0 +1,3 @@
+ID 0: Hello, WASM
+ID 1: Store data replaced
+ID 2: Properties changed

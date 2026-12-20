@@ -120,6 +120,12 @@ Use `dotnet` to run the unit tests:
 $ dotnet test Wasmtime.sln
 ```
 
+### Running the examples
+
+Each example in `examples/` has an `output.txt` with what it prints. CI runs the
+examples and fails if the output differs, so update the file when an example's
+output changes.
+
 ### Creating the NuGet package
 
 Use `dotnet` to create a NuGet package:

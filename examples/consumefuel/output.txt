@@ -1,0 +1,13 @@
+Added 5000 units of fuel
+Called an expensive function which consumed 1000 fuel. 3998 units of fuel remaining.
+Called an expensive function which consumed 1000 fuel. 2996 units of fuel remaining.
+Called an expensive function which consumed 1000 fuel. 1994 units of fuel remaining.
+Called an expensive function which consumed 1000 fuel. 992 units of fuel remaining.
+Calling the expensive function one more time, which will throw an exception.
+Exception caught with the following message:
+error while executing at wasm backtrace:
+    0:     0x36 - <unknown>!expensive
+
+Caused by:
+    Arithmetic operation resulted in an overflow.
+
