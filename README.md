@@ -9,15 +9,9 @@
   <strong>A <a href="https://bytecodealliance.org/">Bytecode Alliance</a> project</strong>
 
   <p>
-    <a href="https://github.com/bytecodealliance/wasmtime-dotnet/actions/workflows/main.yml">
-      <img src="https://github.com/bytecodealliance/wasmtime-dotnet/actions/workflows/main.yml/badge.svg" alt="CI status"/>
-    </a>
-    <a href="https://www.nuget.org/packages/Wasmtime">
-      <img src="https://img.shields.io/nuget/v/wasmtime" alt="Latest Version"/>
-    </a>
-    <a href="https://bytecodealliance.github.io/wasmtime-dotnet/">
-      <img src="https://img.shields.io/badge/docs-main-green" alt="Documentation"/>
-    </a>
+    <a href="https://github.com/bytecodealliance/wasmtime-dotnet/actions/workflows/main.yml"><img src="https://github.com/bytecodealliance/wasmtime-dotnet/actions/workflows/main.yml/badge.svg" alt="CI status"/></a>
+    <a href="https://www.nuget.org/packages/Wasmtime"><img src="https://img.shields.io/nuget/v/wasmtime" alt="Latest Version"/></a>
+    <a href="https://bytecodealliance.github.io/wasmtime-dotnet/"><img src="https://img.shields.io/badge/docs-main-green" alt="Documentation"/></a>
   </p>
 
 </div>
