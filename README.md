@@ -123,6 +123,22 @@ Each example in `examples/` has an `output.txt` with what it prints. CI runs the
 examples and fails if the output differs, so update the file when an example's
 output changes.
 
+### Building the documentation
+
+The documentation site is built with [DocFX](https://dotnet.github.io/docfx/):
+
+```
+$ dotnet tool install --global docfx --version 2.82.0
+$ docfx docs/docfx.json --serve
+```
+
+This will build the site into `docs/_site` and serve it at
+`http://localhost:8080`.
+
+Edit the guide in `docs/articles` and the API comments in `src`. The template
+in `docs/template` extends DocFX's modern template. The examples on the site
+come from the same source and output files that CI checks.
+
 ### Creating the NuGet package
 
 Use `dotnet` to create a NuGet package:

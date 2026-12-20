@@ -1,0 +1,114 @@
+{{!include(/^public/.*/)}}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{#title}}{{title}}{{/title}}{{^title}}{{>partials/title}}{{/title}}{{^isHome}} | {{_appTitle}}{{/isHome}}</title>
+  {{#description}}<meta name="description" content="{{description}}">{{/description}}
+  <meta name="loc:copy" content="Copy code">
+  <meta name="loc:anchor" content="Link to this section">
+  <meta name="docfx:rel" content="{{_rel}}">
+  <!-- Bytecode Alliance favicon from https://bytecodealliance.org/images/favicon.png (Apache-2.0) -->
+  <link rel="icon" type="image/png" sizes="32x32" href="{{_rel}}public/favicon.png">
+  <link rel="preload" href="{{_rel}}public/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{_rel}}public/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{_rel}}public/main.css">
+  {{#isApi}}<link rel="stylesheet" href="{{_rel}}public/api.css">{{/isApi}}
+  <noscript><style>main.wrap { display: block } main aside { display: block; position: static; height: auto; border: 0 } header button { display: none !important }</style></noscript>
+  <script>
+    const preference = localStorage.getItem('theme') || 'auto';
+    document.documentElement.dataset.bsTheme = preference === 'auto'
+      ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      : preference;
+  </script>
+  <script type="module" src="{{_rel}}public/docfx.min.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header>
+    <div class="wrap top">
+      <button id="menu" aria-label="Open navigation" aria-controls="drawer" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <a class="brand" href="{{_rel}}index.html">Wasmtime <span>for .NET</span></a>
+      <nav aria-label="Main">
+        <a href="{{_rel}}index.html" {{^isApi}}aria-current="true"{{/isApi}}>Guide</a>
+        <a href="{{_rel}}api/index.html" {{#isApi}}aria-current="true"{{/isApi}}>API reference</a>
+      </nav>
+      <button id="search" aria-label="Search docs" aria-keyshortcuts="/" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <span>Search docs</span><kbd aria-hidden="true">/</kbd>
+      </button>
+      <a class="github" href="https://github.com/bytecodealliance/wasmtime-dotnet">GitHub</a>
+      <button id="theme" aria-label="Dark mode" disabled>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg>
+      </button>
+    </div>
+  </header>
+  <main class="wrap {{#isApi}}api{{/isApi}}">
+    <aside>
+      <nav aria-label="Topics" id="topics">
+        <div class="mobile">
+          <a href="{{_rel}}index.html">Guide</a>
+          <a href="{{_rel}}api/index.html">API reference</a>
+        </div>
+        {{#isApi}}
+        <h2>API reference</h2>
+        <a href="{{_rel}}api/index.html">All types</a>
+        <a href="{{_rel}}api/Wasmtime.html">Wasmtime</a>
+        <a href="{{_rel}}api/Wasmtime.Components.html">Wasmtime.Components</a>
+        <h2>Modules</h2>
+        <a href="{{_rel}}api/Wasmtime.Config.html">Config</a>
+        <a href="{{_rel}}api/Wasmtime.Engine.html">Engine</a>
+        <a href="{{_rel}}api/Wasmtime.Module.html">Module</a>
+        <a href="{{_rel}}api/Wasmtime.Linker.html">Linker</a>
+        <a href="{{_rel}}api/Wasmtime.Store.html">Store</a>
+        <a href="{{_rel}}api/Wasmtime.Instance.html">Instance</a>
+        <h2>Host and guest</h2>
+        <a href="{{_rel}}api/Wasmtime.Caller.html">Caller</a>
+        <a href="{{_rel}}api/Wasmtime.Function.html">Function</a>
+        <a href="{{_rel}}api/Wasmtime.Memory.html">Memory</a>
+        <a href="{{_rel}}api/Wasmtime.Global.html">Global</a>
+        <a href="{{_rel}}api/Wasmtime.Table.html">Table</a>
+        <a href="{{_rel}}api/Wasmtime.TrapException.html">TrapException</a>
+        <h2>Components</h2>
+        <a href="{{_rel}}api/Wasmtime.Components.Component.html">Component</a>
+        <a href="{{_rel}}api/Wasmtime.Components.ComponentLinker.html">ComponentLinker</a>
+        <a href="{{_rel}}api/Wasmtime.Components.ComponentInstance.html">ComponentInstance</a>
+        <a href="{{_rel}}api/Wasmtime.Components.ComponentValue.html">ComponentValue</a>
+        {{/isApi}}
+        {{^isApi}}
+        <div id="guide">
+          {{#_toc.items}}
+          <h2>{{name}}</h2>
+          {{#items}}
+          <a href="{{href}}" {{#active}}aria-current="page"{{/active}}>{{name}}</a>
+          {{/items}}
+          {{/_toc.items}}
+        </div>
+        {{/isApi}}
+        <div class="resources">
+          <a href="https://www.nuget.org/packages/Wasmtime/{{_packageVersion}}">Wasmtime {{#_packageVersion}}{{_packageVersion}} {{/_packageVersion}}on NuGet</a>
+          <a href="https://docs.wasmtime.dev/">Wasmtime book</a>
+          <a href="https://github.com/bytecodealliance/wasmtime-dotnet" class="mobile">GitHub</a>
+        </div>
+      </nav>
+    </aside>
+    <article id="content" tabindex="-1" data-uid="{{uid}}">
+      {{!body}}
+    </article>
+  </main>
+  <dialog id="drawer" aria-label="Navigation">
+    <form method="dialog">Wasmtime for .NET <button aria-label="Close navigation">×</button></form>
+  </dialog>
+  <dialog id="lookup" aria-label="Search documentation">
+    <form method="dialog">
+      <input type="search" aria-label="Search docs" placeholder="Find a guide, type or member" autocomplete="off" autofocus>
+      <button>Esc</button>
+    </form>
+    <div id="results"></div>
+  </dialog>
+</body>
+</html>

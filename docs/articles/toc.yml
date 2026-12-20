@@ -1,2 +1,26 @@
-- name: Introduction to the .NET embedding of Wasmtime
-  href: intro.md
+- name: Getting started
+  items:
+  - name: Overview
+    href: ../index.md
+  - name: How it fits together
+    href: concepts.md
+- name: Examples
+  items:
+  - name: Host functions
+    href: host-functions.md
+  - name: Linear memory
+    href: memory.md
+  - name: Globals
+    href: globals.md
+  - name: Tables
+    href: tables.md
+  - name: Passing .NET objects
+    href: externref.md
+  - name: Function references
+    href: funcref.md
+  - name: Store data
+    href: storedata.md
+  - name: Fuel limits
+    href: fuel.md
+  - name: Components
+    href: components.md

@@ -1,7 +1,4 @@
-- name: Articles
+- name: Guide
   href: articles/
-- name: API Documentation
+- name: API reference
   href: api/
-  homepage: api/index.md
-- name: GitHub Repo
-  href: https://github.com/bytecodealliance/wasmtime-dotnet
