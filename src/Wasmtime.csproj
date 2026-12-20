@@ -33,6 +33,7 @@ The .NET embedding of Wasmtime enables .NET code to instantiate WebAssembly modu
     </PackageDescription>
     <PackageLicenseExpression>Apache-2.0 WITH LLVM-exception</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://bytecodealliance.github.io/wasmtime-dotnet/</PackageProjectUrl>
     <EnablePackageValidation>true</EnablePackageValidation>
     <ContinuousIntegrationBuild Condition="'$(DevBuild)'=='false'">true</ContinuousIntegrationBuild>
   </PropertyGroup>
