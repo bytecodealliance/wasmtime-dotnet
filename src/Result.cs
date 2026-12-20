@@ -8,7 +8,7 @@ namespace Wasmtime
     public enum ResultType
     {
         /// <summary>
-        /// Excecution succeeded
+        /// Execution succeeded
         /// </summary>
         Ok = 0,
 
@@ -202,7 +202,7 @@ namespace Wasmtime
 
     /// <summary>
     /// Indicates that the type implementing this interface is a "Result" type for function.
-    /// This means that the function WASM call will use the TBuilder type to create an instance of the TSelf type and return that.
+    /// This means that the function WASM call will use the TBuilder type to create an instance of the TResult type and return that.
     /// This can be used by advanced users to extract the necessary information from a trap result.
     /// </summary>
     /// <typeparam name="TResult">Type of this result type.</typeparam>

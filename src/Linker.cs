@@ -315,7 +315,7 @@ namespace Wasmtime
         /// Gets the "default" function export for a module with the given name defined in the linker.
         /// </summary>
         /// <param name="store">The store for the function.</param>
-        /// <param name="name">Tha name of the module to get the default function export.</param>
+        /// <param name="name">The name of the module to get the default function export.</param>
         /// <returns></returns>
         public Function GetDefaultFunction(Store store, string name)
         {
@@ -464,7 +464,7 @@ namespace Wasmtime
         }
 
         /// <summary>
-        /// Defines an function in the linker given an untyped callback.
+        /// Defines a function in the linker given an untyped callback.
         /// </summary>
         /// <remarks>Functions defined with this method are store-independent.</remarks>
         /// <param name="module">The module name of the function.</param>

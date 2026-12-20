@@ -418,7 +418,7 @@ namespace Wasmtime.Tests
         {
             Linker.AllowShadowing = true;
 
-            // Define the function through a generic helpers which "hides" the fact it's returning a tuple
+            // Define the function through a generic helper which "hides" the fact it's returning a tuple
             Define((int a, int b) => (b, a));
 
             // Now try to call that

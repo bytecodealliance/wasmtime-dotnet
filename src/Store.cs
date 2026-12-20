@@ -373,7 +373,7 @@ namespace Wasmtime
         /// <remarks>
         /// Note: Generally, you must keep the <see cref="Store"/> alive (by using
         /// <see cref="GC.KeepAlive(object)"/>) until the <see cref="StoreContext"/> is no longer
-        /// used, to prevent the the <see cref="Handle"/> finalizer from prematurely deleting the
+        /// used, to prevent the <see cref="Handle"/> finalizer from prematurely deleting the
         /// store handle in the GC finalizer thread while the <see cref="StoreContext"/> is still
         /// in use.
         /// </remarks>

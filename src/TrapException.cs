@@ -128,7 +128,7 @@ namespace Wasmtime
         /// </summary>
         StringOutOfBounds = 30,
         /// <summary>
-        /// The trap was the result of a component tryping to lift or lower a list past the end of its memory.
+        /// The trap was the result of a component trying to lift or lower a list past the end of its memory.
         /// </summary>
         ListOutOfBounds = 31,
         /// <summary>
@@ -414,7 +414,7 @@ namespace Wasmtime
         /// <summary>
         /// Get the trap frames
         /// </summary>
-        /// <returns>A list of stack frames indicating where the trap occured, the first item in the list represents the innermost stack frame</returns>
+        /// <returns>A list of stack frames indicating where the trap occurred, the first item in the list represents the innermost stack frame</returns>
         public List<TrapFrame> GetFrames()
         {
             TrapException.Native.wasm_trap_trace(_trap, out var frames);
@@ -450,7 +450,7 @@ namespace Wasmtime
         public TrapException(string message, Exception? inner) : base(message, inner) { }
 
         /// <summary>
-        /// Indentifies which type of trap this is.
+        /// Identifies which type of trap this is.
         /// </summary>
         public TrapCode Type { get; private set; }
 

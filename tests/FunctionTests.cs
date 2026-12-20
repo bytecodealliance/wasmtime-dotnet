@@ -471,7 +471,7 @@ namespace Wasmtime.Tests
         [Fact]
         public void ItReturnsInt32WithBoundDelegate()
         {
-            // Test for issue #159: It should be possible to defined a Delegate that is bound with
+            // Test for issue #159: It should be possible to define a Delegate that is bound with
             // a first argument.
             var instance = Linker.Instantiate(Store, Fixture.Module);
             var echo = instance.GetFunction<int>("return_i32");

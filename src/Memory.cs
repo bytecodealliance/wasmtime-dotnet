@@ -335,7 +335,7 @@ namespace Wasmtime
         /// <param name="address">The zero-based address to write to.</param>
         /// <param name="value">The string to write.</param>
         /// <param name="encoding">The encoding to use when writing the string; if null, UTF-8 encoding is used.</param>
-        /// <return>Returns the number of bytes written.</return>
+        /// <returns>Returns the number of bytes written.</returns>
         public int WriteString(long address, string value, Encoding? encoding = null)
         {
             if (address < 0)
