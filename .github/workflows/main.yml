@@ -57,7 +57,10 @@ jobs:
       env:
         EXAMPLES: externref funcref global hello memory table consumefuel component storedata
       run: |
-        for e in $EXAMPLES; do cd examples/$e && dotnet run -c ${{ matrix.config }} && cd ../..; done
+        for e in $EXAMPLES; do
+          dotnet build examples/$e -c ${{ matrix.config }}
+          (cd examples/$e && dotnet run -c ${{ matrix.config }} --no-build | diff --strip-trailing-cr output.txt -)
+        done
     - name: Create package
       run: |
         cd src

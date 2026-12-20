@@ -1,0 +1,3 @@
+First callback: Hello
+Second callback: Hello
+Called via a function reference!
