@@ -6,6 +6,8 @@ You can add a package reference with the [.NET SDK](https://dotnet.microsoft.com
 $ dotnet add package wasmtime
 ```
 
+The [documentation](https://bytecodealliance.github.io/wasmtime-dotnet/) has walkthroughs and the API reference.
+
 ## Introduction
 
 For this introduction, we'll be using a simple WebAssembly module that imports a `hello` function and exports a `run` function:

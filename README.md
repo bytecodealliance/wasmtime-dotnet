@@ -11,7 +11,7 @@
   <p>
     <a href="https://github.com/bytecodealliance/wasmtime-dotnet/actions/workflows/main.yml"><img src="https://github.com/bytecodealliance/wasmtime-dotnet/actions/workflows/main.yml/badge.svg" alt="CI status"/></a>
     <a href="https://www.nuget.org/packages/Wasmtime"><img src="https://img.shields.io/nuget/v/wasmtime" alt="Latest Version"/></a>
-    <a href="https://bytecodealliance.github.io/wasmtime-dotnet/"><img src="https://img.shields.io/badge/docs-main-green" alt="Documentation"/></a>
+    <a href="https://bytecodealliance.github.io/wasmtime-dotnet/"><img src="https://img.shields.io/badge/docs-latest-green" alt="Documentation"/></a>
   </p>
 
 </div>
@@ -23,6 +23,9 @@ You can add a package reference with the [.NET SDK](https://dotnet.microsoft.com
 ```text
 $ dotnet add package wasmtime
 ```
+
+The [documentation](https://bytecodealliance.github.io/wasmtime-dotnet/) has
+walkthroughs and the API reference.
 
 ## Introduction
 
@@ -121,7 +124,7 @@ $ dotnet test Wasmtime.sln
 
 Each example in `examples/` has an `output.txt` with what it prints. CI runs the
 examples and fails if the output differs, so update the file when an example's
-output changes.
+output changes. The documentation shows it too.
 
 ### Building the documentation
 
