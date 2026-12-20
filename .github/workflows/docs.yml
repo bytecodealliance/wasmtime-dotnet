@@ -1,0 +1,65 @@
+# Builds the documentation site with docfx. When a release is tagged, commits
+# the built site to the gh-pages branch, which GitHub Pages serves.
+
+name: Docs
+
+on:
+  push:
+    tags:
+    - 'v*'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build documentation
+    runs-on: ubuntu-latest
+    outputs:
+      newest-tag: ${{ steps.newest.outputs.tag }}
+    steps:
+    - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+    - uses: actions/setup-dotnet@9a946fdbd5fb07b82b2f5a4466058b876ab72bb2 # v5.3.0
+      with:
+        dotnet-version: '10.0.x'
+    - name: Install docfx
+      run: dotnet tool install docfx --version 2.82.0 --global
+    - name: Build site
+      run: |
+        version=$(dotnet msbuild src/Wasmtime.csproj -getProperty:WasmtimePackageVersion)
+        docfx docs/docfx.json --warningsAsErrors --metadata _packageVersion="$version"
+    - name: Find the newest release tag
+      id: newest
+      run: |
+        newest=$(git -c versionsort.suffix=- ls-remote --tags --refs --sort=-version:refname origin 'v*' | head -n 1)
+        echo "tag=${newest##*/}" >> "$GITHUB_OUTPUT"
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: site
+        path: docs/_site
+
+  publish:
+    name: Publish to gh-pages
+    # A release of an older version must not replace the site.
+    if: github.event_name == 'workflow_dispatch' || (github.ref_type == 'tag' && needs.build.outputs.newest-tag == github.ref_name)
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      with:
+        ref: gh-pages
+    - name: Remove the previous site
+      run: git rm -r --quiet .
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: site
+    - name: Commit and push
+      run: |
+        touch .nojekyll
+        git add --all
+        git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit --allow-empty -m "Update docs for $GITHUB_REF_NAME"
+        git push

@@ -139,6 +139,9 @@ Edit the guide in `docs/articles` and the API comments in `src`. The template
 in `docs/template` extends DocFX's modern template. The examples on the site
 come from the same source and output files that CI checks.
 
+The `Docs` workflow uploads the built site as the `site` artifact on pull
+requests and publishes it when a release is tagged.
+
 ### Creating the NuGet package
 
 Use `dotnet` to create a NuGet package:
