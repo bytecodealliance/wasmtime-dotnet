@@ -63,6 +63,13 @@ jobs:
           dotnet build examples/$e -c ${{ matrix.config }}
           (cd examples/$e && dotnet run -c ${{ matrix.config }} --no-build | diff --strip-trailing-cr output.txt -)
         done
+    - name: Publish an example with native AOT
+      if: matrix.config == 'release'
+      run: dotnet publish examples/hello -c ${{ matrix.config }} -p:WasmtimeStaticLink=true -o aot
+    - name: Run the native AOT example
+      if: matrix.config == 'release'
+      working-directory: aot
+      run: ./hello
     - name: Create package
       run: |
         cd src
