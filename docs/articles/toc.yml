@@ -4,6 +4,8 @@
     href: ../index.md
   - name: How it fits together
     href: concepts.md
+  - name: Native AOT
+    href: native-aot.md
 - name: Examples
   items:
   - name: Host functions
