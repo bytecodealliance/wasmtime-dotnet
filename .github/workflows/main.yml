@@ -49,6 +49,8 @@ jobs:
       run: dotnet build Wasmtime.sln -c ${{ matrix.config }} --no-restore
     - name: Test
       run: dotnet test Wasmtime.sln -c ${{ matrix.config }}
+    - name: Test without dynamic code
+      run: dotnet test Wasmtime.sln -c ${{ matrix.config }} -p:DynamicCodeSupport=false
     - name: Benchmark
       if: matrix.config == 'release'
       run: dotnet run -c ${{ matrix.config }} --project benchmarks/simple/simple.csproj
