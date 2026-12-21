@@ -1,10 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
-#if NET5_0_OR_GREATER
 using System.Diagnostics.CodeAnalysis;
-#endif
+using System.Runtime.CompilerServices;
 
 namespace Wasmtime
 {
@@ -13,20 +9,39 @@ namespace Wasmtime
         TReturn? Create(StoreContext storeContext, Store store, IntPtr trap, Span<ValueRaw> values);
     }
 
-    internal static class ReturnTypeFactory<TReturn>
+    internal static class ReturnTypeFactory<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.Interfaces)] TReturn>
     {
-#if NET5_0_OR_GREATER
-        [RequiresDynamicCode("Creating factory instances requires runtime code generation which is not supported with AOT compilation.")]
-        [RequiresUnreferencedCode("Creating factory instances requires reflection which may break with trimming.")]
-        [UnconditionalSuppressMessage("ReflectionAnalysis", "IL2055:MakeGenericType",
-            Justification = "The generic types are constrained by the function signature and will be available at runtime.")]
-        [UnconditionalSuppressMessage("ReflectionAnalysis", "IL2072:DynamicallyAccessedMembers",
-            Justification = "The factory types have parameterless constructors by design.")]
-#endif
+        [UnconditionalSuppressMessage("Trimming", "IL2055",
+            Justification = "The factories only create the builders with `default` and only look at the interfaces of a value type that is itself a result type.")]
         public static IReturnTypeFactory<TReturn> Create()
         {
-            // First, check if the value is a result builder
+            // First, check if the type was registered ahead of time
+            var registered = ReturnTypes.Registered<TReturn>.Factory;
+            if (registered != null)
+            {
+                return registered;
+            }
+
+            // The builder of `ActionResult` is known, so it does not have to be registered
+            if (typeof(TReturn) == typeof(ActionResult))
+            {
+                return (IReturnTypeFactory<TReturn>)(object)new ActionResultFactory<ActionResult, ActionResultBuilder>();
+            }
+
             var resultInterface = typeof(TReturn).TryGetResultInterface();
+            if (resultInterface == null && !typeof(TReturn).IsTupleType())
+            {
+                return new NonTupleTypeFactory<TReturn>();
+            }
+
+#if NET5_0_OR_GREATER
+            if (!RuntimeFeature.IsDynamicCodeSupported)
+            {
+                throw ReturnTypes.NotRegistered(typeof(TReturn));
+            }
+#endif
+
+            // Check if the value is a result builder
             if (resultInterface != null)
             {
                 if (resultInterface.GetGenericTypeDefinition() == typeof(IActionResult<,>))
@@ -51,52 +66,24 @@ namespace Wasmtime
                 // If this happens checks that this method and `TryGetResultInterface` both handle the same set of interfaces!
                 throw new InvalidOperationException("Unknown Result type");
             }
-            else
-            {
-                var types = GetTupleTypes();
 
-                if (types == null)
-                {
-                    return new NonTupleTypeFactory<TReturn>();
-                }
-
-                // All of the factories take parameters: <TupleType, Item1Type, Item2Type... etc>
-                // Add TupleType to the start of the list
-                types.Insert(0, typeof(TReturn));
-
-                Type factoryType = GetTupleFactoryType(types.Count - 1);
-                return (IReturnTypeFactory<TReturn>)Activator.CreateInstance(factoryType.MakeGenericType(types.ToArray()))!;
-            }
+            var types = typeof(TReturn).GetGenericArguments();
+            return (IReturnTypeFactory<TReturn>)Activator.CreateInstance(GetTupleFactoryType(types.Length).MakeGenericType(types))!;
         }
 
+        [return: DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)]
         private static Type GetTupleFactoryType(int arity)
         {
             return arity switch
             {
-                2 => typeof(TupleFactory2<,,>),
-                3 => typeof(TupleFactory3<,,,>),
-                4 => typeof(TupleFactory4<,,,,>),
-                5 => typeof(TupleFactory5<,,,,,>),
-                6 => typeof(TupleFactory6<,,,,,,>),
-                7 => typeof(TupleFactory7<,,,,,,,>),
+                2 => typeof(TupleFactory2<,>),
+                3 => typeof(TupleFactory3<,,>),
+                4 => typeof(TupleFactory4<,,,>),
+                5 => typeof(TupleFactory5<,,,,>),
+                6 => typeof(TupleFactory6<,,,,,>),
+                7 => typeof(TupleFactory7<,,,,,,>),
                 _ => throw new InvalidOperationException("Too many return types in tuple"),
             };
-        }
-
-        /// <summary>
-        /// If `TReturn` is a tuple get a list of types it contains, otherwise return null
-        /// </summary>
-        /// <returns></returns>
-        private static List<Type>? GetTupleTypes()
-        {
-            if (typeof(TReturn).IsTupleType())
-            {
-                return typeof(TReturn).GetGenericArguments().ToList();
-            }
-            else
-            {
-                return null;
-            }
         }
     }
 
@@ -119,21 +106,12 @@ namespace Wasmtime
         }
     }
 
-    internal class FunctionResultFactory<TResult, TValue, TBuilder>
+    internal class FunctionResultFactory<TResult, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.Interfaces)] TValue, TBuilder>
         : IReturnTypeFactory<TResult>
         where TBuilder : struct, IFunctionResultBuilder<TResult, TValue>
         where TResult : struct
     {
-        private readonly IReturnTypeFactory<TValue> _valueFactory;
-
-#if NET5_0_OR_GREATER
-        [RequiresUnreferencedCode("Calls Wasmtime.ReturnTypeFactory<TReturn>.Create()")]
-        [RequiresDynamicCode("Calls Wasmtime.ReturnTypeFactory<TReturn>.Create()")]
-#endif
-        public FunctionResultFactory()
-        {
-            _valueFactory = ReturnTypeFactory<TValue>.Create();
-        }
+        private readonly IReturnTypeFactory<TValue> _valueFactory = ReturnTypeFactory<TValue>.Create();
 
         public TResult Create(StoreContext storeContext, Store store, IntPtr trap, Span<ValueRaw> values)
         {
@@ -153,16 +131,7 @@ namespace Wasmtime
     internal class NonTupleTypeFactory<TReturn>
         : IReturnTypeFactory<TReturn>
     {
-        private readonly IValueRawConverter<TReturn> converter;
-
-#if NET5_0_OR_GREATER
-        [UnconditionalSuppressMessage("AOT", "IL3050:RequiresDynamicCode",
-            Justification = "NonTupleTypeFactory is instantiated through reflection-based code paths that are already marked with RequiresDynamicCode.")]
-#endif
-        public NonTupleTypeFactory()
-        {
-            converter = ValueRaw.Converter<TReturn>();
-        }
+        private readonly IValueRawConverter<TReturn> converter = ValueRaw.Converter<TReturn>();
 
         public TReturn? Create(StoreContext storeContext, Store store, IntPtr trap, Span<ValueRaw> values)
         {
@@ -175,262 +144,152 @@ namespace Wasmtime
         }
     }
 
-    internal abstract class BaseTupleFactory<TReturn, TFunc>
-        : IReturnTypeFactory<TReturn>
-        where TFunc : MulticastDelegate
+    internal class TupleFactory2<TA, TB>
+        : IReturnTypeFactory<(TA, TB)>
     {
-        protected TFunc Factory { get; }
+        private readonly IValueRawConverter<TA> converterA = ValueRaw.Converter<TA>();
+        private readonly IValueRawConverter<TB> converterB = ValueRaw.Converter<TB>();
 
-#if NET5_0_OR_GREATER
-        [UnconditionalSuppressMessage("ReflectionAnalysis", "IL2060:MakeGenericMethod",
-            Justification = "The ValueTuple.Create method is available for all tuple arities used.")]
-        [RequiresDynamicCode("Calls System.Reflection.MethodInfo.MakeGenericMethod(params Type[])")]
-#endif
-        protected BaseTupleFactory()
-        {
-            // Get all the generic arguments of TFunc. All of the Parameters, followed by the return type
-            var args = typeof(TFunc).GetGenericArguments();
-
-            Array.Resize(ref args, args.Length - 1);
-
-            Factory = (TFunc)GetCreateMethodInfo(args.Length)
-                .MakeGenericMethod(args)
-                .CreateDelegate(typeof(TFunc));
-        }
-
-        protected static MethodInfo GetCreateMethodInfo(int arity)
-        {
-            return typeof(ValueTuple)
-                .GetMethods(BindingFlags.Public | BindingFlags.Static)
-                .Where(a => a.Name == "Create")
-                .Where(a => a.ContainsGenericParameters && a.IsGenericMethod)
-                .First(a => a.GetGenericArguments().Length == arity);
-        }
-
-        public abstract TReturn? Create(StoreContext storeContext, Store store, IntPtr trap, Span<ValueRaw> values);
-    }
-
-    internal class TupleFactory2<TReturn, TA, TB>
-        : BaseTupleFactory<TReturn, Func<TA?, TB?, TReturn>>
-    {
-        private readonly IValueRawConverter<TA> converterA;
-        private readonly IValueRawConverter<TB> converterB;
-
-#if NET5_0_OR_GREATER
-        [UnconditionalSuppressMessage("AOT", "IL3050:RequiresDynamicCode",
-            Justification = "Tuple factories are only instantiated through reflection which is already marked with RequiresDynamicCode.")]
-#endif
-        public TupleFactory2()
-        {
-            converterA = ValueRaw.Converter<TA>();
-            converterB = ValueRaw.Converter<TB>();
-        }
-
-        public override TReturn Create(StoreContext storeContext, Store store, IntPtr trap, Span<ValueRaw> values)
+        public (TA, TB) Create(StoreContext storeContext, Store store, IntPtr trap, Span<ValueRaw> values)
         {
             if (trap != IntPtr.Zero)
             {
                 throw TrapException.FromOwnedTrap(trap);
             }
 
-            return Factory(
-                converterA.Unbox(storeContext, store, values[0]),
-                converterB.Unbox(storeContext, store, values[1])
+            return (
+                converterA.Unbox(storeContext, store, values[0])!,
+                converterB.Unbox(storeContext, store, values[1])!
             );
         }
     }
 
-    internal class TupleFactory3<TReturn, TA, TB, TC>
-        : BaseTupleFactory<TReturn, Func<TA?, TB?, TC?, TReturn>>
+    internal class TupleFactory3<TA, TB, TC>
+        : IReturnTypeFactory<(TA, TB, TC)>
     {
-        private readonly IValueRawConverter<TA> converterA;
-        private readonly IValueRawConverter<TB> converterB;
-        private readonly IValueRawConverter<TC> converterC;
+        private readonly IValueRawConverter<TA> converterA = ValueRaw.Converter<TA>();
+        private readonly IValueRawConverter<TB> converterB = ValueRaw.Converter<TB>();
+        private readonly IValueRawConverter<TC> converterC = ValueRaw.Converter<TC>();
 
-#if NET5_0_OR_GREATER
-        [UnconditionalSuppressMessage("AOT", "IL3050:RequiresDynamicCode",
-            Justification = "Tuple factories are only instantiated through reflection which is already marked with RequiresDynamicCode.")]
-#endif
-        public TupleFactory3()
-        {
-            converterA = ValueRaw.Converter<TA>();
-            converterB = ValueRaw.Converter<TB>();
-            converterC = ValueRaw.Converter<TC>();
-        }
-
-        public override TReturn Create(StoreContext storeContext, Store store, IntPtr trap, Span<ValueRaw> values)
+        public (TA, TB, TC) Create(StoreContext storeContext, Store store, IntPtr trap, Span<ValueRaw> values)
         {
             if (trap != IntPtr.Zero)
             {
                 throw TrapException.FromOwnedTrap(trap);
             }
 
-            return Factory(
-                converterA.Unbox(storeContext, store, values[0]),
-                converterB.Unbox(storeContext, store, values[1]),
-                converterC.Unbox(storeContext, store, values[2])
+            return (
+                converterA.Unbox(storeContext, store, values[0])!,
+                converterB.Unbox(storeContext, store, values[1])!,
+                converterC.Unbox(storeContext, store, values[2])!
             );
         }
     }
 
-    internal class TupleFactory4<TReturn, TA, TB, TC, TD>
-        : BaseTupleFactory<TReturn, Func<TA?, TB?, TC?, TD?, TReturn>>
+    internal class TupleFactory4<TA, TB, TC, TD>
+        : IReturnTypeFactory<(TA, TB, TC, TD)>
     {
-        private readonly IValueRawConverter<TA> converterA;
-        private readonly IValueRawConverter<TB> converterB;
-        private readonly IValueRawConverter<TC> converterC;
-        private readonly IValueRawConverter<TD> converterD;
+        private readonly IValueRawConverter<TA> converterA = ValueRaw.Converter<TA>();
+        private readonly IValueRawConverter<TB> converterB = ValueRaw.Converter<TB>();
+        private readonly IValueRawConverter<TC> converterC = ValueRaw.Converter<TC>();
+        private readonly IValueRawConverter<TD> converterD = ValueRaw.Converter<TD>();
 
-#if NET5_0_OR_GREATER
-        [UnconditionalSuppressMessage("AOT", "IL3050:RequiresDynamicCode",
-            Justification = "Tuple factories are only instantiated through reflection which is already marked with RequiresDynamicCode.")]
-#endif
-        public TupleFactory4()
-        {
-            converterA = ValueRaw.Converter<TA>();
-            converterB = ValueRaw.Converter<TB>();
-            converterC = ValueRaw.Converter<TC>();
-            converterD = ValueRaw.Converter<TD>();
-        }
-
-        public override TReturn Create(StoreContext storeContext, Store store, IntPtr trap, Span<ValueRaw> values)
+        public (TA, TB, TC, TD) Create(StoreContext storeContext, Store store, IntPtr trap, Span<ValueRaw> values)
         {
             if (trap != IntPtr.Zero)
             {
                 throw TrapException.FromOwnedTrap(trap);
             }
 
-            return Factory(
-                converterA.Unbox(storeContext, store, values[0]),
-                converterB.Unbox(storeContext, store, values[1]),
-                converterC.Unbox(storeContext, store, values[2]),
-                converterD.Unbox(storeContext, store, values[3])
+            return (
+                converterA.Unbox(storeContext, store, values[0])!,
+                converterB.Unbox(storeContext, store, values[1])!,
+                converterC.Unbox(storeContext, store, values[2])!,
+                converterD.Unbox(storeContext, store, values[3])!
             );
         }
     }
 
-    internal class TupleFactory5<TReturn, TA, TB, TC, TD, TE>
-        : BaseTupleFactory<TReturn, Func<TA?, TB?, TC?, TD?, TE?, TReturn>>
+    internal class TupleFactory5<TA, TB, TC, TD, TE>
+        : IReturnTypeFactory<(TA, TB, TC, TD, TE)>
     {
-        private readonly IValueRawConverter<TA> converterA;
-        private readonly IValueRawConverter<TB> converterB;
-        private readonly IValueRawConverter<TC> converterC;
-        private readonly IValueRawConverter<TD> converterD;
-        private readonly IValueRawConverter<TE> converterE;
+        private readonly IValueRawConverter<TA> converterA = ValueRaw.Converter<TA>();
+        private readonly IValueRawConverter<TB> converterB = ValueRaw.Converter<TB>();
+        private readonly IValueRawConverter<TC> converterC = ValueRaw.Converter<TC>();
+        private readonly IValueRawConverter<TD> converterD = ValueRaw.Converter<TD>();
+        private readonly IValueRawConverter<TE> converterE = ValueRaw.Converter<TE>();
 
-#if NET5_0_OR_GREATER
-        [UnconditionalSuppressMessage("AOT", "IL3050:RequiresDynamicCode",
-            Justification = "Tuple factories are only instantiated through reflection which is already marked with RequiresDynamicCode.")]
-#endif
-        public TupleFactory5()
-        {
-            converterA = ValueRaw.Converter<TA>();
-            converterB = ValueRaw.Converter<TB>();
-            converterC = ValueRaw.Converter<TC>();
-            converterD = ValueRaw.Converter<TD>();
-            converterE = ValueRaw.Converter<TE>();
-        }
-
-        public override TReturn Create(StoreContext storeContext, Store store, IntPtr trap, Span<ValueRaw> values)
+        public (TA, TB, TC, TD, TE) Create(StoreContext storeContext, Store store, IntPtr trap, Span<ValueRaw> values)
         {
             if (trap != IntPtr.Zero)
             {
                 throw TrapException.FromOwnedTrap(trap);
             }
 
-            return Factory(
-                converterA.Unbox(storeContext, store, values[0]),
-                converterB.Unbox(storeContext, store, values[1]),
-                converterC.Unbox(storeContext, store, values[2]),
-                converterD.Unbox(storeContext, store, values[3]),
-                converterE.Unbox(storeContext, store, values[4])
+            return (
+                converterA.Unbox(storeContext, store, values[0])!,
+                converterB.Unbox(storeContext, store, values[1])!,
+                converterC.Unbox(storeContext, store, values[2])!,
+                converterD.Unbox(storeContext, store, values[3])!,
+                converterE.Unbox(storeContext, store, values[4])!
             );
         }
     }
 
-    internal class TupleFactory6<TReturn, TA, TB, TC, TD, TE, TF>
-        : BaseTupleFactory<TReturn, Func<TA?, TB?, TC?, TD?, TE?, TF?, TReturn>>
+    internal class TupleFactory6<TA, TB, TC, TD, TE, TF>
+        : IReturnTypeFactory<(TA, TB, TC, TD, TE, TF)>
     {
-        private readonly IValueRawConverter<TA> converterA;
-        private readonly IValueRawConverter<TB> converterB;
-        private readonly IValueRawConverter<TC> converterC;
-        private readonly IValueRawConverter<TD> converterD;
-        private readonly IValueRawConverter<TE> converterE;
-        private readonly IValueRawConverter<TF> converterF;
+        private readonly IValueRawConverter<TA> converterA = ValueRaw.Converter<TA>();
+        private readonly IValueRawConverter<TB> converterB = ValueRaw.Converter<TB>();
+        private readonly IValueRawConverter<TC> converterC = ValueRaw.Converter<TC>();
+        private readonly IValueRawConverter<TD> converterD = ValueRaw.Converter<TD>();
+        private readonly IValueRawConverter<TE> converterE = ValueRaw.Converter<TE>();
+        private readonly IValueRawConverter<TF> converterF = ValueRaw.Converter<TF>();
 
-#if NET5_0_OR_GREATER
-        [UnconditionalSuppressMessage("AOT", "IL3050:RequiresDynamicCode",
-            Justification = "Tuple factories are only instantiated through reflection which is already marked with RequiresDynamicCode.")]
-#endif
-        public TupleFactory6()
-        {
-            converterA = ValueRaw.Converter<TA>();
-            converterB = ValueRaw.Converter<TB>();
-            converterC = ValueRaw.Converter<TC>();
-            converterD = ValueRaw.Converter<TD>();
-            converterE = ValueRaw.Converter<TE>();
-            converterF = ValueRaw.Converter<TF>();
-        }
-
-        public override TReturn Create(StoreContext storeContext, Store store, IntPtr trap, Span<ValueRaw> values)
+        public (TA, TB, TC, TD, TE, TF) Create(StoreContext storeContext, Store store, IntPtr trap, Span<ValueRaw> values)
         {
             if (trap != IntPtr.Zero)
             {
                 throw TrapException.FromOwnedTrap(trap);
             }
 
-            return Factory(
-                converterA.Unbox(storeContext, store, values[0]),
-                converterB.Unbox(storeContext, store, values[1]),
-                converterC.Unbox(storeContext, store, values[2]),
-                converterD.Unbox(storeContext, store, values[3]),
-                converterE.Unbox(storeContext, store, values[4]),
-                converterF.Unbox(storeContext, store, values[5])
+            return (
+                converterA.Unbox(storeContext, store, values[0])!,
+                converterB.Unbox(storeContext, store, values[1])!,
+                converterC.Unbox(storeContext, store, values[2])!,
+                converterD.Unbox(storeContext, store, values[3])!,
+                converterE.Unbox(storeContext, store, values[4])!,
+                converterF.Unbox(storeContext, store, values[5])!
             );
         }
     }
 
-    internal class TupleFactory7<TReturn, TA, TB, TC, TD, TE, TF, TG>
-        : BaseTupleFactory<TReturn, Func<TA?, TB?, TC?, TD?, TE?, TF?, TG?, TReturn>>
+    internal class TupleFactory7<TA, TB, TC, TD, TE, TF, TG>
+        : IReturnTypeFactory<(TA, TB, TC, TD, TE, TF, TG)>
     {
-        private readonly IValueRawConverter<TA> converterA;
-        private readonly IValueRawConverter<TB> converterB;
-        private readonly IValueRawConverter<TC> converterC;
-        private readonly IValueRawConverter<TD> converterD;
-        private readonly IValueRawConverter<TE> converterE;
-        private readonly IValueRawConverter<TF> converterF;
-        private readonly IValueRawConverter<TG> converterG;
+        private readonly IValueRawConverter<TA> converterA = ValueRaw.Converter<TA>();
+        private readonly IValueRawConverter<TB> converterB = ValueRaw.Converter<TB>();
+        private readonly IValueRawConverter<TC> converterC = ValueRaw.Converter<TC>();
+        private readonly IValueRawConverter<TD> converterD = ValueRaw.Converter<TD>();
+        private readonly IValueRawConverter<TE> converterE = ValueRaw.Converter<TE>();
+        private readonly IValueRawConverter<TF> converterF = ValueRaw.Converter<TF>();
+        private readonly IValueRawConverter<TG> converterG = ValueRaw.Converter<TG>();
 
-#if NET5_0_OR_GREATER
-        [UnconditionalSuppressMessage("AOT", "IL3050:RequiresDynamicCode",
-            Justification = "Tuple factories are only instantiated through reflection which is already marked with RequiresDynamicCode.")]
-#endif
-        public TupleFactory7()
-        {
-            converterA = ValueRaw.Converter<TA>();
-            converterB = ValueRaw.Converter<TB>();
-            converterC = ValueRaw.Converter<TC>();
-            converterD = ValueRaw.Converter<TD>();
-            converterE = ValueRaw.Converter<TE>();
-            converterF = ValueRaw.Converter<TF>();
-            converterG = ValueRaw.Converter<TG>();
-        }
-
-        public override TReturn Create(StoreContext storeContext, Store store, IntPtr trap, Span<ValueRaw> values)
+        public (TA, TB, TC, TD, TE, TF, TG) Create(StoreContext storeContext, Store store, IntPtr trap, Span<ValueRaw> values)
         {
             if (trap != IntPtr.Zero)
             {
                 throw TrapException.FromOwnedTrap(trap);
             }
 
-            return Factory(
-                converterA.Unbox(storeContext, store, values[0]),
-                converterB.Unbox(storeContext, store, values[1]),
-                converterC.Unbox(storeContext, store, values[2]),
-                converterD.Unbox(storeContext, store, values[3]),
-                converterE.Unbox(storeContext, store, values[4]),
-                converterF.Unbox(storeContext, store, values[5]),
-                converterG.Unbox(storeContext, store, values[6])
+            return (
+                converterA.Unbox(storeContext, store, values[0])!,
+                converterB.Unbox(storeContext, store, values[1])!,
+                converterC.Unbox(storeContext, store, values[2])!,
+                converterD.Unbox(storeContext, store, values[3])!,
+                converterE.Unbox(storeContext, store, values[4])!,
+                converterF.Unbox(storeContext, store, values[5])!,
+                converterG.Unbox(storeContext, store, values[6])!
             );
         }
     }
