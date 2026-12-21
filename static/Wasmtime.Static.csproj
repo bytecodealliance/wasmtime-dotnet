@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- This project has no code. It only packs the Wasmtime static libraries and the build targets that link them. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <PackageId>BytecodeAlliance.Wasmtime.Static</PackageId>
+    <Version>$(WasmtimePackageVersion)</Version>
+    <Authors>wasmtime-dotnet contributors</Authors>
+    <RepositoryUrl>https://github.com/bytecodealliance/wasmtime-dotnet</RepositoryUrl>
+    <PackageReleaseNotes>Update Wasmtime to $(WasmtimeVersion).</PackageReleaseNotes>
+    <PackageTags>webassembly, .net, wasm, wasmtime</PackageTags>
+    <Title>Wasmtime static libraries</Title>
+    <PackageDescription>
+The Wasmtime static libraries for the .NET embedding of Wasmtime.
+
+Referencing this package links Wasmtime into an application that is published with native AOT, instead of deploying the Wasmtime shared library next to it.
+    </PackageDescription>
+    <PackageLicenseExpression>Apache-2.0 WITH LLVM-exception</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://bytecodealliance.github.io/wasmtime-dotnet/</PackageProjectUrl>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../src/Wasmtime.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="build/BytecodeAlliance.Wasmtime.Static.targets" Pack="true" PackagePath="build/;buildTransitive/" />
+  </ItemGroup>
+
+  <Target Name="PackWasmtimeStaticLibraries" BeforeTargets="_GetPackageFiles">
+    <MSBuild Projects="../src/Wasmtime.csproj" Targets="GetWasmtimeStaticLibraries" Properties="Packing=true">
+      <Output TaskParameter="TargetOutputs" ItemName="WasmtimeStaticLibrary" />
+    </MSBuild>
+
+    <ItemGroup>
+      <None Include="@(WasmtimeStaticLibrary)" Pack="true" PackagePath="staticlibs/%(WasmtimeStaticLibrary.RID)/" />
+    </ItemGroup>
+  </Target>
+
+</Project>

@@ -1,3 +1,18 @@
 <Project>
-  <Import Project="..\src\build\wasmtime.targets" />
+  <!--
+    Set WasmtimeStaticLink to true to link Wasmtime statically into an example that is published with native AOT.
+    The examples reference the project rather than the packages, so the static library comes from the downloaded C API.
+  -->
+  <PropertyGroup Condition="'$(WasmtimeStaticLink)'=='true'">
+    <_WasmtimeArch Condition="$(RuntimeIdentifier.EndsWith('-x64'))">x86_64</_WasmtimeArch>
+    <_WasmtimeArch Condition="$(RuntimeIdentifier.EndsWith('-arm64'))">aarch64</_WasmtimeArch>
+    <_WasmtimeOS Condition="$(RuntimeIdentifier.StartsWith('linux-'))">linux</_WasmtimeOS>
+    <_WasmtimeOS Condition="$(RuntimeIdentifier.StartsWith('osx-'))">macos</_WasmtimeOS>
+    <_WasmtimeOS Condition="$(RuntimeIdentifier.StartsWith('win-'))">windows</_WasmtimeOS>
+    <_WasmtimeRelease>wasmtime-v$(WasmtimeVersion)</_WasmtimeRelease>
+    <_WasmtimeRelease Condition="'$(DevBuild)'=='true'">wasmtime-dev</_WasmtimeRelease>
+    <WasmtimeStaticLibraryDirectory>$(MSBuildThisFileDirectory)..\src\obj\$(_WasmtimeRelease)-$(_WasmtimeArch)-$(_WasmtimeOS)-c-api\lib\</WasmtimeStaticLibraryDirectory>
+  </PropertyGroup>
+
+  <Import Project="..\static\build\BytecodeAlliance.Wasmtime.Static.targets" Condition="'$(WasmtimeStaticLink)'=='true'" />
 </Project>

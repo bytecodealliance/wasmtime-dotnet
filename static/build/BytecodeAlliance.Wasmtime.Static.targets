@@ -1,0 +1,37 @@
+<Project>
+  <!--
+    Links Wasmtime statically into an application that is published with native AOT.
+
+    Without this package the Wasmtime shared library is deployed next to the application,
+    as it is for any other application.
+  -->
+  <PropertyGroup Condition="'$(PublishAot)'=='true'">
+    <WasmtimeStaticLibraryDirectory Condition="'$(WasmtimeStaticLibraryDirectory)'==''">$(MSBuildThisFileDirectory)..\staticlibs\$(RuntimeIdentifier)\</WasmtimeStaticLibraryDirectory>
+    <_WasmtimeStaticLibrary>$([MSBuild]::EnsureTrailingSlash('$(WasmtimeStaticLibraryDirectory)'))libwasmtime.a</_WasmtimeStaticLibrary>
+    <_WasmtimeStaticLibrary Condition="$(RuntimeIdentifier.StartsWith('win'))">$([MSBuild]::EnsureTrailingSlash('$(WasmtimeStaticLibraryDirectory)'))wasmtime.lib</_WasmtimeStaticLibrary>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(PublishAot)'=='true'">
+    <DirectPInvoke Include="wasmtime" />
+    <NativeLibrary Include="$(_WasmtimeStaticLibrary)" />
+    <!-- System libraries Wasmtime uses that native AOT does not link by default. -->
+    <NativeLibrary Include="shell32.lib;userenv.lib" Condition="$(RuntimeIdentifier.StartsWith('win'))" />
+  </ItemGroup>
+
+  <Target Name="_WasmtimeCheckStaticLibrary"
+          BeforeTargets="LinkNative"
+          Condition="'$(PublishAot)'=='true'">
+    <Error Condition="!Exists('$(_WasmtimeStaticLibrary)')"
+           Text="There is no Wasmtime static library for '$(RuntimeIdentifier)' at '$(_WasmtimeStaticLibrary)'." />
+  </Target>
+
+  <!-- The shared library is not needed next to an application that has Wasmtime linked in. -->
+  <Target Name="_WasmtimeRemoveSharedLibraryFromPublish"
+          AfterTargets="ComputeResolvedFilesToPublishList"
+          Condition="'$(PublishAot)'=='true'">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+                             Condition="'%(Filename)%(Extension)'=='wasmtime.dll' Or '%(Filename)%(Extension)'=='libwasmtime.so' Or '%(Filename)%(Extension)'=='libwasmtime.dylib'" />
+    </ItemGroup>
+  </Target>
+</Project>
