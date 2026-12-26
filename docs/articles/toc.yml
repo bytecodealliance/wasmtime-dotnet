@@ -22,6 +22,8 @@
     href: funcref.md
   - name: Store data
     href: storedata.md
+  - name: Errors and traps
+    href: errors.md
   - name: Fuel limits
     href: fuel.md
   - name: Components
