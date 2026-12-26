@@ -27,6 +27,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "add", "examples\add\add.csp
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "errors", "examples\errors\errors.csproj", "{5B0C2F6E-0C0B-4C53-9B52-3E1C8B0F4A17}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "limits", "examples\limits\limits.csproj", "{A6C1D7F2-6B1E-4E0C-8E54-7D2F19C3B08D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -81,6 +83,10 @@ Global
 		{5B0C2F6E-0C0B-4C53-9B52-3E1C8B0F4A17}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{5B0C2F6E-0C0B-4C53-9B52-3E1C8B0F4A17}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{5B0C2F6E-0C0B-4C53-9B52-3E1C8B0F4A17}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A6C1D7F2-6B1E-4E0C-8E54-7D2F19C3B08D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A6C1D7F2-6B1E-4E0C-8E54-7D2F19C3B08D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A6C1D7F2-6B1E-4E0C-8E54-7D2F19C3B08D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A6C1D7F2-6B1E-4E0C-8E54-7D2F19C3B08D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

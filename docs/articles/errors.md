@@ -34,7 +34,7 @@ On Windows x64, an application that targets .NET 9 or later runs with hardware s
 
 If you need the protection, call [WithSignalsBasedTraps(false)](xref:Wasmtime.Config.WithSignalsBasedTraps(System.Boolean)) on the <xref:Wasmtime.Config> instead. The guest's code then checks for traps itself. It can take up to twice as long, and it has no Spectre mitigations.
 
-None of this affects a guest that runs out of [fuel](fuel.md), or an application that you start with `dotnet app.dll`.
+None of this affects a guest that runs out of [fuel](fuel.md) or [time](limits.md), or an application that you start with `dotnet app.dll`.
 
 ## Run the example
 
