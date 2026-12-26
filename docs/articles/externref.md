@@ -8,9 +8,10 @@ The guest passes two strings to a [C# callback](xref:Wasmtime.Function.FromCallb
 
 ## Run the example
 
-In a local copy of [wasmtime-dotnet](https://github.com/bytecodealliance/wasmtime-dotnet), run these commands from the repository root.
+In a local copy of [wasmtime-dotnet](https://github.com/bytecodealliance/wasmtime-dotnet), run these commands from the repository root. The first one also downloads Wasmtime.
 
 ```text
+dotnet build src
 cd examples/externref
 dotnet run
 ```
