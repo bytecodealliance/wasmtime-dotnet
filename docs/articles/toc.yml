@@ -28,5 +28,7 @@
     href: fuel.md
   - name: Time and memory limits
     href: limits.md
+  - name: Saving compiled modules
+    href: compiled-modules.md
   - name: Components
     href: components.md
