@@ -30,5 +30,7 @@
     href: limits.md
   - name: Saving compiled modules
     href: compiled-modules.md
+  - name: WASI
+    href: wasi.md
   - name: Components
     href: components.md

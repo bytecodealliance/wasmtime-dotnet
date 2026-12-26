@@ -1,0 +1,4 @@
+Hello, Ada
+Exit code 0
+Usage: greet <name>
+Exit code 2
