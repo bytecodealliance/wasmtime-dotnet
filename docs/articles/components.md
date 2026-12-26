@@ -8,6 +8,22 @@ The types in <xref:Wasmtime.Components> load and call WebAssembly components.
 
 This component imports a `name` function from the host and exports a `greet` function. The host defines `name` in a <xref:Wasmtime.Components.ComponentLinker>, instantiates the component and calls `greet`. Arguments and results are passed as <xref:Wasmtime.Components.ComponentValue>.
 
+## Pass a list
+
+Create a list from .NET values with <xref:Wasmtime.Components.ComponentValue.ValueList*>, and read one with <xref:Wasmtime.Components.ComponentValue.AsValueList*>. This is also how you pass binary data, because a component takes bytes as a `list<u8>`.
+
+```csharp
+var resize = instance.GetFunction("resize")!;
+
+byte[] image = File.ReadAllBytes("photo.jpg");
+var result = resize.Call(ComponentValue.ValueList(image))!;
+ReadOnlyMemory<byte> resized = result.AsValueList<byte>();
+```
+
+The .NET type has to match the type in the component, such as `byte` for `u8`, `int` for `s32` and `double` for `f64`. If the elements are records, create a `ComponentValue` for each one and use `List` and `AsList` instead.
+
+Wasmtime converts every element on its own, so passing megabytes of data this way is slow.
+
 ## Run the example
 
 In a local copy of [wasmtime-dotnet](https://github.com/bytecodealliance/wasmtime-dotnet), run these commands from the repository root.
