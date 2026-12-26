@@ -5,7 +5,7 @@ A module holds compiled code. An instance connects that code to the memory, func
 ## From engine to instance
 
 - An <xref:Wasmtime.Engine> compiles and runs WebAssembly. It is created from a <xref:Wasmtime.Config>, and one engine per process is usually enough.
-- A <xref:Wasmtime.Module> is compiled WebAssembly code. Compiling is the expensive step, so keep the module and instantiate it as often as you need. A compiled module can also be saved with `Serialize` and loaded again with `Deserialize`.
+- A <xref:Wasmtime.Module> is compiled WebAssembly code. Compiling is the expensive step, so keep the module and instantiate it as often as you need. You can also [save the compiled module](compiled-modules.md) and load it the next time.
 - A <xref:Wasmtime.Store> owns everything that exists while code runs: instances, memories, globals, tables and host functions. Disposing the store frees them. Limits on [time, memory](limits.md) and [fuel](fuel.md) are set per store.
 - A <xref:Wasmtime.Linker> is where the host defines what a module imports.
 - An <xref:Wasmtime.Instance> is a module instantiated in a store. Its exports are how the host calls into the guest.
