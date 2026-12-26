@@ -94,6 +94,28 @@ namespace Wasmtime.Tests
         }
 
         [Fact]
+        public void ItDeserializesFromAFileWithANonAsciiPath()
+        {
+            using var original = Component.FromText(fixture.Engine, Text);
+
+            var path = Path.Combine(Path.GetTempPath(), $"модуль-ü-{Guid.NewGuid()}.cwasm");
+
+            File.WriteAllBytes(path, original.Serialize());
+
+            try
+            {
+                using var restored = Component.DeserializeFile(fixture.Engine, path);
+                using var export = restored.GetExport("add");
+
+                export.Should().NotBeNull();
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
+        [Fact]
         public void ItLooksUpExportsOnTheComponentItself()
         {
             using var component = Component.FromText(fixture.Engine, Text);
