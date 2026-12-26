@@ -1,0 +1,5 @@
+50
+The callback threw: There is no product 7.
+The guest trapped in divide: IntegerDivisionByZero
+2
+Returned a trap: IntegerDivisionByZero

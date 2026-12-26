@@ -25,6 +25,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "component", "examples\compo
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "add", "examples\add\add.csproj", "{24F0A6A8-2A37-4052-95D4-E449C613154E}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "errors", "examples\errors\errors.csproj", "{5B0C2F6E-0C0B-4C53-9B52-3E1C8B0F4A17}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -75,6 +77,10 @@ Global
 		{24F0A6A8-2A37-4052-95D4-E449C613154E}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{24F0A6A8-2A37-4052-95D4-E449C613154E}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{24F0A6A8-2A37-4052-95D4-E449C613154E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5B0C2F6E-0C0B-4C53-9B52-3E1C8B0F4A17}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5B0C2F6E-0C0B-4C53-9B52-3E1C8B0F4A17}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5B0C2F6E-0C0B-4C53-9B52-3E1C8B0F4A17}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5B0C2F6E-0C0B-4C53-9B52-3E1C8B0F4A17}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
