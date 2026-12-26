@@ -7,6 +7,7 @@ A guest that does something invalid, like dividing by zero, stops with a trap. A
 - A trap throws a <xref:Wasmtime.TrapException>. Its `Type` tells you the reason.
 - An exception from your callback becomes a <xref:Wasmtime.WasmtimeException>, with your exception in `InnerException`.
 - An invalid module or a missing import throws a <xref:Wasmtime.WasmtimeException> when you load or instantiate the module.
+- A [WASI program](wasi.md) that calls `exit` throws a <xref:Wasmtime.WasmtimeException> with the code in `ExitCode`.
 
 `TrapException` derives from `WasmtimeException`, so catch it first. Its `Frames` list the guest functions that were running, innermost first.
 
