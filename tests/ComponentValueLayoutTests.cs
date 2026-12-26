@@ -215,6 +215,37 @@ namespace Wasmtime.Tests
             }));
         }
 
+        /// <summary>
+        /// A list of numbers is written and read without going through its elements, so it has its
+        /// own code for the layout of a list.
+        /// </summary>
+        [Fact]
+        public void ValueListsSurviveACloneThroughWasmtime()
+        {
+            SurvivesAsValueList<sbyte>(sbyte.MinValue, -1, 0, sbyte.MaxValue);
+            SurvivesAsValueList<byte>(0, 1, 127, 128, byte.MaxValue);
+            SurvivesAsValueList<short>(short.MinValue, -1, 0, short.MaxValue);
+            SurvivesAsValueList<ushort>(0, 1, ushort.MaxValue);
+            SurvivesAsValueList(int.MinValue, -1, 0, int.MaxValue);
+            SurvivesAsValueList(0u, 1u, uint.MaxValue);
+            SurvivesAsValueList(long.MinValue, -1L, 0L, long.MaxValue);
+            SurvivesAsValueList(0ul, 1ul, ulong.MaxValue);
+            SurvivesAsValueList(float.MinValue, -0f, float.Epsilon, float.NaN, float.PositiveInfinity);
+            SurvivesAsValueList(double.MinValue, -0d, double.Epsilon, double.NaN, double.PositiveInfinity);
+            SurvivesAsValueList(true, false);
+            SurvivesAsValueList("", "a", "héllo");
+            SurvivesAsValueList(new System.Text.Rune('a'), new System.Text.Rune(0x1F600));
+        }
+
+        private static void SurvivesAsValueList<T>(params T[] items)
+        {
+            var list = ComponentValue.ValueList(items);
+
+            Survives(list);
+            Clone(list).AsValueList<T>().ToArray().Should().Equal(items);
+            Clone(ComponentValue.ValueList<T>([])).AsValueList<T>().IsEmpty.Should().BeTrue();
+        }
+
         [Fact]
         public void NestedListsSurviveACloneThroughWasmtime()
         {
@@ -310,6 +341,9 @@ namespace Wasmtime.Tests
                 ComponentValue.Enum("warning"),
                 ComponentValue.List([]),
                 ComponentValue.List(new[] { ComponentValue.String("a"), ComponentValue.String("b") }),
+                ComponentValue.ValueList<byte>([]),
+                ComponentValue.ValueList<byte>([0, 1, 127, 128, 255]),
+                ComponentValue.Some(ComponentValue.ValueList([1.5, 2.5])),
                 ComponentValue.Tuple(new[] { ComponentValue.S32(3), ComponentValue.String("tuple") }),
                 ComponentValue.Record(new[]
                 {

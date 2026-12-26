@@ -345,6 +345,12 @@ internal static class ComponentValueMarshaller
         }
 
         var element = Marshal.ReadIntPtr(vector + VectorDataOffset);
+        if (items is PrimitiveList primitives)
+        {
+            primitives.Write(element);
+            return;
+        }
+
         for (var i = 0; i < count; i++)
         {
             ClearValue(element + (i * ValueSize));
@@ -478,7 +484,7 @@ internal static class ComponentValueMarshaller
                 return ComponentValue.Enum(ReadName(payload));
 
             case ComponentValueKind.List:
-                return ComponentValue.OwnedList(ReadVector(payload));
+                return ComponentValue.OwnedList(ReadPrimitives(payload) ?? ReadVector(payload));
 
             case ComponentValueKind.Tuple:
                 return ComponentValue.OwnedTuple(ReadVector(payload));
@@ -549,12 +555,18 @@ internal static class ComponentValueMarshaller
 
         // checked: an overflowing size would otherwise under-allocate and be written past.
         var buffer = scope.Allocate(Math.Max(checked(count * ValueSize), 1));
-        var element = buffer;
-
-        for (var i = 0; i < count; i++)
+        if (items is PrimitiveList primitives)
         {
-            Write(items[i], element, scope);
-            element += ValueSize;
+            primitives.Write(buffer);
+        }
+        else
+        {
+            var element = buffer;
+            for (var i = 0; i < count; i++)
+            {
+                Write(items[i], element, scope);
+                element += ValueSize;
+            }
         }
 
         Marshal.WriteIntPtr(destination, (IntPtr)count);
@@ -588,6 +600,9 @@ internal static class ComponentValueMarshaller
 
         return data == IntPtr.Zero || size == 0 ? string.Empty : Extensions.PtrToStringUTF8(data, size);
     }
+
+    private static IReadOnlyList<ComponentValue>? ReadPrimitives(IntPtr source) =>
+        ListElementType.ReadPrimitives(Marshal.ReadIntPtr(source + VectorDataOffset), ReadLength(source));
 
     private static List<ComponentValue> ReadVector(IntPtr source)
     {
