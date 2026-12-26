@@ -8,9 +8,10 @@ The linker supplies a <xref:Wasmtime.Global> initialized to `1`. Both sides use 
 
 ## Run the example
 
-In a local copy of [wasmtime-dotnet](https://github.com/bytecodealliance/wasmtime-dotnet), run these commands from the repository root.
+In a local copy of [wasmtime-dotnet](https://github.com/bytecodealliance/wasmtime-dotnet), run these commands from the repository root. The first one also downloads Wasmtime.
 
 ```text
+dotnet build src
 cd examples/global
 dotnet run
 ```

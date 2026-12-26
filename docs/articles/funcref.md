@@ -8,9 +8,10 @@ The guest calls each <xref:Wasmtime.Function> it receives. When the guest passes
 
 ## Run the example
 
-In a local copy of [wasmtime-dotnet](https://github.com/bytecodealliance/wasmtime-dotnet), run these commands from the repository root.
+In a local copy of [wasmtime-dotnet](https://github.com/bytecodealliance/wasmtime-dotnet), run these commands from the repository root. The first one also downloads Wasmtime.
 
 ```text
+dotnet build src
 cd examples/funcref
 dotnet run
 ```

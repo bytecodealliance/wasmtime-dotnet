@@ -10,9 +10,10 @@ This component imports a `name` function from the host and exports a `greet` fun
 
 ## Run the example
 
-In a local copy of [wasmtime-dotnet](https://github.com/bytecodealliance/wasmtime-dotnet), run these commands from the repository root.
+In a local copy of [wasmtime-dotnet](https://github.com/bytecodealliance/wasmtime-dotnet), run these commands from the repository root. The first one also downloads Wasmtime.
 
 ```text
+dotnet build src
 cd examples/component
 dotnet run
 ```
