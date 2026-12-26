@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using FluentAssertions;
 using Wasmtime.Components;
 using Xunit;
@@ -293,6 +294,76 @@ namespace Wasmtime.Tests
             result[0].AsS32().Should().Be(10);
             result[1].AsS32().Should().Be(20);
             result[2].AsS32().Should().Be(30);
+        }
+
+        private ComponentInstance InstantiateBytes(ComponentLinker linker, Store store)
+        {
+            using (var root = linker.Root())
+            using (var host = root.AddInstance("host"))
+            {
+                host.DefineFunction("reverse", (arguments, results) =>
+                {
+                    var bytes = arguments[0].AsValueList<byte>().ToArray();
+                    Array.Reverse(bytes);
+                    results[0] = ComponentValue.ValueList(bytes);
+                });
+            }
+
+            using var component = fixture.LoadComponent("bytes.wat");
+            return linker.Instantiate(store, component);
+        }
+
+        private static byte[] Bytes(int length)
+        {
+            var bytes = new byte[length];
+            new Random(length).NextBytes(bytes);
+            return bytes;
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(1)]
+        [InlineData(100_000)]
+        public void ItPassesAndReturnsValueLists(int length)
+        {
+            using var store = fixture.CreateStore();
+            using var linker = new ComponentLinker(fixture.Engine);
+            var echo = InstantiateBytes(linker, store).GetFunction("echo")!;
+            var bytes = Bytes(length);
+
+            echo.Call(ComponentValue.ValueList(bytes))!.AsValueList<byte>().ToArray().Should().Equal(bytes);
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(1)]
+        [InlineData(100_000)]
+        public void ItPassesValueListsToAndFromHostFunctions(int length)
+        {
+            using var store = fixture.CreateStore();
+            using var linker = new ComponentLinker(fixture.Engine);
+            var reverse = InstantiateBytes(linker, store).GetFunction("reverse")!;
+            var bytes = Bytes(length);
+
+            reverse.Call(ComponentValue.ValueList(bytes))!.AsValueList<byte>().ToArray()
+                .Should().Equal(bytes.Reverse());
+        }
+
+        /// <summary>
+        /// The guest cannot tell how a list was created, and a list it returns can still be read one
+        /// element at a time.
+        /// </summary>
+        [Fact]
+        public void ItTreatsValueListsAndListsOfValuesAlike()
+        {
+            using var store = fixture.CreateStore();
+            using var linker = new ComponentLinker(fixture.Engine);
+            var echo = InstantiateBytes(linker, store).GetFunction("echo")!;
+            var items = ComponentValue.List(new[] { ComponentValue.U8(1), ComponentValue.U8(2) });
+
+            echo.Call(items)!.AsValueList<byte>().ToArray().Should().Equal(1, 2);
+            echo.Call(ComponentValue.ValueList<byte>([1, 2]))!.AsList()
+                .Select(item => item.AsU8()).Should().Equal(1, 2);
         }
     }
 }

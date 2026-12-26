@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using FluentAssertions;
 using Wasmtime.Components;
 using Xunit;
@@ -194,6 +195,53 @@ namespace Wasmtime.Tests
             result[0].AsS32().Should().Be(1);
             result[1].AsS32().Should().Be(-2);
             result[2].AsS32().Should().Be(int.MaxValue);
+        }
+
+        /// <summary>
+        /// A value list is an ordinary list whose elements are held differently, so a list created
+        /// either way can be read either way, before and after marshalling.
+        /// </summary>
+        [Fact]
+        public void ItReadsValueListsAndListsOfValuesInterchangeably()
+        {
+            var bytes = new byte[] { 3, 2, 1 };
+            var fromBytes = ComponentValue.ValueList(new List<byte>(bytes));
+            var fromItems = ComponentValue.List(new[]
+            {
+                ComponentValue.U8(3),
+                ComponentValue.U8(2),
+                ComponentValue.U8(1),
+            });
+
+            foreach (var list in new[] { fromBytes, fromItems, RoundTrip(fromBytes), RoundTrip(fromItems) })
+            {
+                list.Kind.Should().Be(ComponentValueKind.List);
+                list.AsValueList<byte>().ToArray().Should().Equal(bytes);
+                list.AsList().Select(item => item.AsU8()).Should().Equal(bytes);
+                list.AsValueList<ComponentValue>().ToArray().Select(item => item.AsU8()).Should().Equal(bytes);
+                list.ToString().Should().Be("[3, 2, 1]");
+            }
+        }
+
+        [Fact]
+        public void ItOnlyReadsAListAsItsOwnElementType()
+        {
+            var mixed = ComponentValue.List(new[] { ComponentValue.U8(1), ComponentValue.S32(2) });
+
+            RoundTrip(mixed).AsList()[1].AsS32().Should().Be(2);
+            mixed.Invoking(v => v.AsValueList<byte>()).Should().Throw<InvalidOperationException>();
+            RoundTrip(ComponentValue.ValueList<sbyte>([-1]))
+                .Invoking(v => v.AsValueList<byte>()).Should().Throw<InvalidOperationException>();
+            ComponentValue.String("abc").Invoking(v => v.AsValueList<byte>()).Should().Throw<InvalidOperationException>();
+        }
+
+        [Fact]
+        public void ItRejectsUnsupportedElementTypes()
+        {
+            FluentActions.Invoking(() => ComponentValue.ValueList(new[] { DateTime.UnixEpoch }))
+                .Should().Throw<NotSupportedException>().WithMessage("*System.DateTime*");
+            ComponentValue.List([]).Invoking(v => v.AsValueList<DateTime>())
+                .Should().Throw<NotSupportedException>().WithMessage("*System.DateTime*");
         }
 
         [Fact]
@@ -411,6 +459,17 @@ namespace Wasmtime.Tests
         }
 
         [Fact]
+        public void ItCopiesTheItemsOfAValueList()
+        {
+            var bytes = new byte[] { 1, 2, 3 };
+
+            var list = ComponentValue.ValueList(bytes);
+            bytes[0] = 9;
+
+            list.AsValueList<byte>().ToArray().Should().Equal(1, 2, 3);
+        }
+
+        [Fact]
         public void ItThrowsForAMissingRecordField()
         {
             var value = ComponentValue.Record(new[]
@@ -435,6 +494,7 @@ namespace Wasmtime.Tests
             FluentActions.Invoking(() => ComponentValue.String(null!)).Should().Throw<ArgumentNullException>();
             FluentActions.Invoking(() => ComponentValue.Enum(null!)).Should().Throw<ArgumentNullException>();
             FluentActions.Invoking(() => ComponentValue.List(null!)).Should().Throw<ArgumentNullException>();
+            FluentActions.Invoking(() => ComponentValue.ValueList((IReadOnlyList<int>)null!)).Should().Throw<ArgumentNullException>();
             FluentActions.Invoking(() => ComponentValue.Tuple(null!)).Should().Throw<ArgumentNullException>();
             FluentActions.Invoking(() => ComponentValue.Record(null!)).Should().Throw<ArgumentNullException>();
             FluentActions.Invoking(() => ComponentValue.Some(null!)).Should().Throw<ArgumentNullException>();

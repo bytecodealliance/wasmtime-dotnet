@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Runtime.InteropServices;
 
 namespace Wasmtime.Components;
@@ -294,6 +295,35 @@ public sealed class ComponentValue
         return new ComponentValue(ComponentValueKind.List) { Items = Copy(items) };
     }
 
+    /// <summary>Creates a list value from .NET values.</summary>
+    /// <typeparam name="T">
+    /// The element type: <see cref="bool"/>, an integer type of 8 to 64 bits, <see cref="float"/>,
+    /// <see cref="double"/>, <see cref="string"/>, <c>System.Text.Rune</c> where it is available, or
+    /// <see cref="ComponentValue"/>.
+    /// </typeparam>
+    /// <param name="items">The elements of the list, which are copied.</param>
+    /// <returns>The component value.</returns>
+    /// <exception cref="NotSupportedException">Thrown for any other element type.</exception>
+    /// <remarks>
+    /// The value is the same as a <see cref="List"/> of the corresponding values, but a list of
+    /// numbers is held and marshalled as an array of numbers rather than as one
+    /// <see cref="ComponentValue"/> per element.
+    /// </remarks>
+    public static ComponentValue ValueList<T>(ReadOnlySpan<T> items) =>
+        OwnedList(ListElementType.Get<T>().ToValues(items.ToArray()));
+
+    /// <inheritdoc cref="ValueList{T}(ReadOnlySpan{T})"/>
+    /// <exception cref="ArgumentNullException">Thrown if <paramref name="items"/> is null.</exception>
+    public static ComponentValue ValueList<T>(IReadOnlyList<T> items)
+    {
+        if (items is null)
+        {
+            throw new ArgumentNullException(nameof(items));
+        }
+
+        return OwnedList(ListElementType.Get<T>().ToValues(items.ToArray()));
+    }
+
     /// <summary>Creates a tuple value.</summary>
     /// <param name="items">The elements of the tuple, which are copied.</param>
     /// <returns>The component value.</returns>
@@ -323,7 +353,7 @@ public sealed class ComponentValue
     }
 
     // The Owned* factories take ownership instead of copying, for lists nothing else references.
-    internal static ComponentValue OwnedList(List<ComponentValue> items) =>
+    internal static ComponentValue OwnedList(IReadOnlyList<ComponentValue> items) =>
         new ComponentValue(ComponentValueKind.List) { Items = items };
 
     internal static ComponentValue OwnedTuple(List<ComponentValue> items) =>
@@ -452,6 +482,19 @@ public sealed class ComponentValue
     /// <summary>Gets the elements of a list.</summary>
     /// <returns>The elements.</returns>
     public IReadOnlyList<ComponentValue> AsList() => Expect(ComponentValueKind.List, Items);
+
+    /// <summary>Gets the elements of a list as .NET values.</summary>
+    /// <typeparam name="T">The element type, one of those supported by <see cref="ValueList{T}(ReadOnlySpan{T})"/>.</typeparam>
+    /// <returns>The elements.</returns>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown if this is not a list, or if its elements are of a different type.
+    /// </exception>
+    /// <exception cref="NotSupportedException">Thrown if the element type is not supported.</exception>
+    /// <remarks>
+    /// A list of numbers received from a component is held as an array of numbers, so this does
+    /// not create a <see cref="ComponentValue"/> per element as <see cref="AsList"/> does.
+    /// </remarks>
+    public ReadOnlyMemory<T> AsValueList<T>() => ListElementType.Get<T>().FromValues(AsList());
 
     /// <summary>Gets the elements of a tuple.</summary>
     /// <returns>The elements.</returns>
