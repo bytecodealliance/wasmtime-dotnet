@@ -26,5 +26,7 @@
     href: errors.md
   - name: Fuel limits
     href: fuel.md
+  - name: Time and memory limits
+    href: limits.md
   - name: Components
     href: components.md

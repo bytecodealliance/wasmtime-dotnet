@@ -1,6 +1,6 @@
 # Fuel limits
 
-A store can limit how much work a guest does. When the guest runs out of fuel, execution traps.
+A store can limit how much work a guest does. When the guest runs out of fuel, execution traps. To limit time or memory instead, see [Time and memory limits](limits.md).
 
 ## Charge for host calls
 

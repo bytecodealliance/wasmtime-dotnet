@@ -1,0 +1,3 @@
+Adding 9 pages returns 1
+Adding 1 more returns -1
+The guest ran for too long and was stopped
