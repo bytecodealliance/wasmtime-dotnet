@@ -75,3 +75,14 @@ jobs:
         cd src
         dotnet pack -c ${{ matrix.config }} /p:Packing=true
         dotnet pack ../static -c ${{ matrix.config }} /p:Packing=true
+
+  alpine:
+    name: Test on Alpine
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/dotnet/sdk:10.0-alpine
+    steps:
+    - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+    - name: Install xz
+      run: apk add xz
+    - name: Test
+      run: dotnet test Wasmtime.sln -c release

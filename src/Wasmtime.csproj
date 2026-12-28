@@ -103,7 +103,7 @@ The .NET embedding of Wasmtime enables .NET code to instantiate WebAssembly modu
 
   <ItemGroup>
     <Wasmtime Include="linux-x86_64">
-      <Copy Condition="$([MSBuild]::IsOsPlatform('Linux')) And '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)'=='X64'">true</Copy>
+      <Copy Condition="'$(NETCoreSdkPortableRuntimeIdentifier)'=='linux-x64'">true</Copy>
       <OS>linux</OS>
       <Arch>x86_64</Arch>
       <RID>linux-x64</RID>
@@ -113,10 +113,30 @@ The .NET embedding of Wasmtime enables .NET code to instantiate WebAssembly modu
     </Wasmtime>
 
     <Wasmtime Include="linux-aarch64">
-      <Copy Condition="$([MSBuild]::IsOsPlatform('Linux')) And '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)'=='Arm64'">true</Copy>
+      <Copy Condition="'$(NETCoreSdkPortableRuntimeIdentifier)'=='linux-arm64'">true</Copy>
       <OS>linux</OS>
       <Arch>aarch64</Arch>
       <RID>linux-arm64</RID>
+      <FileExtension>tar.xz</FileExtension>
+      <LibraryFilename>libwasmtime.so</LibraryFilename>
+      <StaticLibraryFilename>libwasmtime.a</StaticLibraryFilename>
+    </Wasmtime>
+
+    <Wasmtime Include="linux-musl-x86_64">
+      <Copy Condition="'$(NETCoreSdkPortableRuntimeIdentifier)'=='linux-musl-x64'">true</Copy>
+      <OS>musl</OS>
+      <Arch>x86_64</Arch>
+      <RID>linux-musl-x64</RID>
+      <FileExtension>tar.xz</FileExtension>
+      <LibraryFilename>libwasmtime.so</LibraryFilename>
+      <StaticLibraryFilename>libwasmtime.a</StaticLibraryFilename>
+    </Wasmtime>
+
+    <Wasmtime Include="linux-musl-aarch64">
+      <Copy Condition="'$(NETCoreSdkPortableRuntimeIdentifier)'=='linux-musl-arm64'">true</Copy>
+      <OS>musl</OS>
+      <Arch>aarch64</Arch>
+      <RID>linux-musl-arm64</RID>
       <FileExtension>tar.xz</FileExtension>
       <LibraryFilename>libwasmtime.so</LibraryFilename>
       <StaticLibraryFilename>libwasmtime.a</StaticLibraryFilename>
